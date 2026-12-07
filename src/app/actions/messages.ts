@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { getCurrentProfile, isAdminRole } from "@/lib/auth";
 import { getI18n } from "@/lib/i18n/server";
-import { MESSAGE_KINDS, type MessageKind } from "@/lib/messages";
+import { MAX_REFLECTIONS, MESSAGE_KINDS, REFLECTION_MAX, type MessageKind } from "@/lib/messages";
 import { createClient } from "@/lib/supabase/server";
 
 /**
@@ -24,6 +24,8 @@ async function asAdmin() {
 
 function fail(t: Awaited<ReturnType<typeof getI18n>>["t"], error: { code?: string; message?: string }): MessageResult {
   if (error.code === "42501") return { ok: false, message: t.content.errNotAllowed };
+  // reflection_bn missing: migration 017 not run yet
+  if (error.code === "42703" || error.code === "PGRST204") return { ok: false, message: t.messagesAdmin.notReady017 };
   if (error.code === "23514" && error.message?.includes("messages_hadith_verified")) {
     return { ok: false, message: t.messagesAdmin.errVerify };
   }
@@ -53,6 +55,8 @@ export async function saveMessage(input: unknown): Promise<MessageResult> {
   const category = text(i.category);
   const verified = i.verified === true;
   const sortOrder = Number(i.sortOrder);
+  if (!Array.isArray(i.reflections) || i.reflections.length > MAX_REFLECTIONS) return { ok: false, message: a.t.content.errGeneric };
+  const reflections = i.reflections.map(text).filter(Boolean);
 
   if (!MESSAGE_KINDS.includes(kind) || !Number.isInteger(sortOrder) || Math.abs(sortOrder) > 100000) {
     return { ok: false, message: a.t.content.errGeneric };
@@ -60,6 +64,7 @@ export async function saveMessage(input: unknown): Promise<MessageResult> {
   if (!body || body.length > 1000) return { ok: false, message: m.errBody };
   if (kind !== "quote" && !source) return { ok: false, message: m.errSource };
   if (arabic.length > 1000 || source.length > 200 || category.length > 40) return { ok: false, message: m.errLong };
+  if (reflections.some((q) => q.length > REFLECTION_MAX)) return { ok: false, message: m.errReflection };
   if (kind === "hadith" && status === "published" && !verified) return { ok: false, message: m.errVerify };
 
   const row = {
@@ -71,6 +76,7 @@ export async function saveMessage(input: unknown): Promise<MessageResult> {
     category: category || null,
     verified_by_admin: verified,
     sort_order: sortOrder,
+    reflection_bn: reflections.length ? reflections : null,
   };
 
   if (isUuid(i.id)) {

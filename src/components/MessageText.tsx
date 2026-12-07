@@ -1,3 +1,4 @@
+import { arabicFont } from "@/lib/arabic-font";
 import type { Message } from "@/lib/messages";
 import { cn } from "./ui";
 
@@ -7,7 +8,7 @@ export function MessageText({ message, kindLabel, large }: { message: Message; k
     <figure className="space-y-3 text-center">
       <p className="text-xs font-semibold uppercase tracking-wide text-muted">{kindLabel}</p>
       {message.arabic && (
-        <p dir="rtl" lang="ar" className={cn("break-words leading-loose", large ? "text-2xl sm:text-3xl" : "text-xl")}>
+        <p dir="rtl" lang="ar" className={cn(arabicFont.className, "break-words leading-loose", large ? "text-2xl sm:text-3xl" : "text-xl")}>
           {message.arabic}
         </p>
       )}

@@ -1,12 +1,12 @@
+import { DailyMessageCard } from "@/components/DailyMessageCard";
 import { Logo } from "@/components/Logo";
 import { MessageShowcase } from "@/components/MessageShowcase";
-import { MessageText } from "@/components/MessageText";
 import { RotatingMessages } from "@/components/RotatingMessages";
 import { ButtonLink, Card } from "@/components/ui";
 import { getCurrentProfile } from "@/lib/auth";
 import { loadSiteContent, pickText, SITE_KEYS } from "@/lib/content";
 import { getI18n } from "@/lib/i18n/server";
-import { loadMessages, messageOfTheDay } from "@/lib/messages";
+import { dhakaClock, loadMessages, messageOfTheDay } from "@/lib/messages";
 import { createClient } from "@/lib/supabase/server";
 
 /**
@@ -29,6 +29,7 @@ export default async function WelcomePage() {
   const today = messageOfTheDay(messages);
   const todaysSacred =
     today && today.kind !== "quote" ? today : messageOfTheDay(messages.filter((m) => m.kind !== "quote"));
+  const clock = dhakaClock();
   const kindLabels = { hadith: w.kind_hadith, quran: w.kind_quran, quote: w.kind_quote };
 
   const mainButton =
@@ -136,10 +137,13 @@ export default async function WelcomePage() {
 
         {todaysSacred && (
           <section className="fd-reveal px-4">
-            <Card className="mx-auto max-w-3xl space-y-5 border-t-4 border-t-gold sm:p-10">
-              <h2 className="text-center text-xl font-bold">{w.todaysAyahHadith}</h2>
-              <MessageText message={todaysSacred} kindLabel={kindLabels[todaysSacred.kind]} large />
-            </Card>
+            <DailyMessageCard
+              message={todaysSacred}
+              kindLabel={kindLabels[todaysSacred.kind]}
+              hour={clock.hour}
+              friday={clock.weekday === 5}
+              t={t}
+            />
           </section>
         )}
 

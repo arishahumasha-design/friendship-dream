@@ -1,6 +1,5 @@
 "use client";
 
-import { Amiri } from "next/font/google";
 import {
   useCallback,
   useEffect,
@@ -13,12 +12,11 @@ import {
   type KeyboardEvent,
   type PointerEvent,
 } from "react";
+import { arabicFont } from "@/lib/arabic-font";
 import type { Message } from "@/lib/messages";
 import { useI18n } from "./I18nProvider";
 import { cn } from "./ui";
 
-// Arabic letters only, used by this component alone (not preloaded: fetched when Arabic text is shown).
-const amiri = Amiri({ subsets: ["arabic"], weight: "400", display: "swap", preload: false });
 
 /** Above this many messages the dots are replaced by a "3 / 20" counter (they would not fit on a phone). */
 const MAX_DOTS = 12;
@@ -352,7 +350,7 @@ function Slide({
               dir="rtl"
               lang="ar"
               className={cn(
-                amiri.className,
+                arabicFont.className,
                 "fd-arabic break-words leading-[1.9]",
                 fit === 0 ? "text-3xl sm:text-4xl lg:text-[2.75rem]" : "text-2xl sm:text-3xl",
                 clamped && "line-clamp-2",

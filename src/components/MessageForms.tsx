@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { deleteMessage, saveMessage, setMessageFlag, type MessageResult } from "@/app/actions/messages";
-import { MESSAGE_KINDS, type Message, type MessageKind } from "@/lib/messages";
+import { MAX_REFLECTIONS, MESSAGE_KINDS, REFLECTION_MAX, type Message, type MessageKind } from "@/lib/messages";
 import { useI18n } from "./I18nProvider";
 import { Alert, Button, Card, Chip, Field, Select, TextArea } from "./ui";
 
@@ -25,6 +25,7 @@ export function MessageForm({ message, onDone }: { message?: Message; onDone?: (
     status: "draft",
     sortOrder: "0",
     verified: false,
+    reflections: ["", "", ""],
   };
   const [f, setF] = useState(
     message
@@ -38,6 +39,7 @@ export function MessageForm({ message, onDone }: { message?: Message; onDone?: (
           sortOrder: String(message.sortOrder),
           // after an edit the source has to be checked and ticked again
           verified: false,
+          reflections: Array.from({ length: MAX_REFLECTIONS }, (_, k) => message.reflections[k] ?? ""),
         }
       : empty,
   );
@@ -49,6 +51,10 @@ export function MessageForm({ message, onDone }: { message?: Message; onDone?: (
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
     if (busy) return;
+    // editing a published hadith: the source must be ticked as checked again (also enforced on the server)
+    if (message && f.kind === "hadith" && f.status === "published" && !f.verified) {
+      return setMsg({ tone: "error", text: m.errVerify });
+    }
     setBusy(true);
     setMsg(null);
     const res = await saveMessage({ id: message?.id, ...f, sortOrder: Number(f.sortOrder || 0) });
@@ -82,6 +88,23 @@ export function MessageForm({ message, onDone }: { message?: Message; onDone?: (
         </Select>
         <Field id={`mo-${id}`} type="number" step={1} label={m.sortOrder} value={f.sortOrder} onChange={set("sortOrder")} />
       </div>
+      <fieldset className="space-y-2">
+        <legend className="text-sm font-medium">{m.reflections}</legend>
+        <p className="text-xs text-muted">{m.reflectionsHint}</p>
+        {f.reflections.map((q, k) => (
+          <input
+            key={k}
+            aria-label={`${m.reflections} ${k + 1}`}
+            lang="bn"
+            value={q}
+            maxLength={REFLECTION_MAX}
+            onChange={(e) =>
+              setF((s) => ({ ...s, reflections: s.reflections.map((x, j) => (j === k ? e.target.value : x)) }))
+            }
+            className="block h-11 w-full rounded-[14px] border border-border bg-surface-strong px-4 text-base text-fg focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/30"
+          />
+        ))}
+      </fieldset>
       <datalist id="message-categories">
         {CATEGORIES.map((c) => (
           <option key={c} value={c} />
@@ -156,6 +179,13 @@ export function MessageAdminRow({ message }: { message: Message }) {
             {message.bodyBn}
           </p>
           {message.source && <p className="text-sm text-muted">— {message.source}</p>}
+          {message.reflections.length > 0 && (
+            <ul lang="bn" className="list-inside list-disc text-sm text-muted">
+              {message.reflections.map((q, k) => (
+                <li key={k}>{q}</li>
+              ))}
+            </ul>
+          )}
           {msg && <Alert tone={msg.tone}>{msg.text}</Alert>}
 
           {mode === "confirmDelete" ? (

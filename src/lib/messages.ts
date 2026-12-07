@@ -15,25 +15,40 @@ export type Message = {
   pinned: boolean;
   sortOrder: number;
   verified: boolean;
+  /** 0 to 3 "ask yourself" questions (migration 017). */
+  reflections: string[];
 };
 
+/** At most this many questions per message, each at most REFLECTION_MAX characters. */
+export const MAX_REFLECTIONS = 3;
+export const REFLECTION_MAX = 140;
+
+/** Shown when a message has no questions of its own. */
+export const FALLBACK_REFLECTIONS = ["আজ কি একটা ভালো কাজ করেছি?", "আজ কি আল্লাহকে স্মরণ করেছি?"];
+
 /** Only columns anon is allowed to read (not created_by). */
-const COLUMNS = "id, kind, body_bn, arabic, source, category, status, is_pinned, sort_order, verified_by_admin";
+const BASE_COLUMNS = "id, kind, body_bn, arabic, source, category, status, is_pinned, sort_order, verified_by_admin";
+const COLUMNS = `${BASE_COLUMNS}, reflection_bn`;
 
 /**
  * `publishedOnly` filters explicitly: admins may also read drafts, and drafts must never
  * show on the welcome page. `failed` is true if the table cannot be read (e.g. 016 not run yet).
  */
 export async function loadMessages(supabase: SupabaseClient, { publishedOnly }: { publishedOnly: boolean }) {
-  let q = supabase
-    .from("messages")
-    .select(COLUMNS)
-    .order("sort_order", { ascending: true })
-    .order("created_at", { ascending: true });
-  if (publishedOnly) q = q.eq("status", "published");
-  const { data, error } = await q;
+  const query = (columns: string) => {
+    let q = supabase
+      .from("messages")
+      .select(columns)
+      .order("sort_order", { ascending: true })
+      .order("created_at", { ascending: true });
+    if (publishedOnly) q = q.eq("status", "published");
+    return q;
+  };
+  let { data, error } = await query(COLUMNS);
+  // 017 not run yet: the column does not exist, so read the messages without questions
+  if (error?.code === "42703") ({ data, error } = await query(BASE_COLUMNS));
   if (error) console.error("messages error code:", error.code ?? "unknown");
-  const rows: Message[] = ((data ?? []) as Record<string, unknown>[]).map((r) => ({
+  const rows: Message[] = ((data ?? []) as unknown as Record<string, unknown>[]).map((r) => ({
     id: String(r.id),
     kind: r.kind as MessageKind,
     bodyBn: String(r.body_bn),
@@ -44,8 +59,28 @@ export async function loadMessages(supabase: SupabaseClient, { publishedOnly }: 
     pinned: r.is_pinned === true,
     sortOrder: Number(r.sort_order),
     verified: r.verified_by_admin === true,
+    reflections: Array.isArray(r.reflection_bn)
+      ? (r.reflection_bn as unknown[]).filter((q): q is string => typeof q === "string" && q.trim() !== "").slice(0, MAX_REFLECTIONS)
+      : [],
   }));
   return { rows, failed: !!error };
+}
+
+/** Hour (0-23) and weekday (0 = Sunday, 5 = Friday) in Bangladesh. */
+export function dhakaClock(now = new Date()) {
+  const parts = new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Dhaka", hour: "numeric", hourCycle: "h23", weekday: "short" }).formatToParts(now);
+  const hour = Number(parts.find((p) => p.type === "hour")?.value ?? 0) % 24;
+  const weekday = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].indexOf(parts.find((p) => p.type === "weekday")?.value ?? "");
+  return { hour, weekday };
+}
+
+export type DayPart = "morning" | "noon" | "afternoon" | "evening" | "night";
+export function dayPart(hour: number): DayPart {
+  if (hour >= 5 && hour < 12) return "morning";
+  if (hour >= 12 && hour < 15) return "noon";
+  if (hour >= 15 && hour < 18) return "afternoon";
+  if (hour >= 18 && hour < 20) return "evening";
+  return "night";
 }
 
 /** 1 for 1 January, by the calendar date in Bangladesh. */
