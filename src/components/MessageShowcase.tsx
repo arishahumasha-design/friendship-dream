@@ -155,7 +155,7 @@ export function MessageShowcase({ messages, startIndex }: { messages: Message[];
     >
       {/* background: drifting blobs, a faint geometric pattern and a big quote mark */}
       <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
-        <div className="fd-blob -left-24 top-4 size-[26rem] [--blob:rgb(11_37_69/0.28)] dark:[--blob:rgb(76_117_184/0.26)]" />
+        <div className="fd-blob -left-24 top-4 size-[26rem] [--blob:var(--blob-navy)]" />
         <div className="fd-blob -right-20 bottom-0 size-[24rem] [--blob:rgb(184_144_47/0.30)] [animation-delay:-7s]" />
         <div className="fd-blob left-1/3 top-1/4 size-[20rem] [--blob:rgb(32_134_134/0.20)] [animation-delay:-13s]" />
         <svg className="absolute inset-0 size-full text-accent opacity-[0.05]">
@@ -337,7 +337,7 @@ function Slide({
       className={cn("relative flex min-h-0 flex-1 flex-col items-center text-center", leaving && "fd-leave")}
       onAnimationEnd={(e) => leaving && e.target === e.currentTarget && onLeft()}
     >
-      <p className="rounded-full border border-gold/40 bg-gold/15 px-3 py-0.5 text-xs font-semibold text-[#6e5518] dark:text-gold">
+      <p className="rounded-full border border-gold/40 bg-gold/15 px-3 py-0.5 text-xs font-semibold text-gold-text">
         {kindLabel}
       </p>
 
@@ -403,7 +403,7 @@ function Slide({
       {message.source && (
         <div className="w-full">
           <div aria-hidden className="mx-auto h-px w-16 bg-gold/60" />
-          <p lang="bn" className="line-clamp-2 pt-2 text-sm font-semibold text-[#6e5518] sm:text-base dark:text-gold">
+          <p lang="bn" className="line-clamp-2 pt-2 text-sm font-semibold text-gold-text sm:text-base">
             {message.source}
           </p>
         </div>

@@ -19,7 +19,7 @@ export function MessageText({ message, kindLabel, large }: { message: Message; k
         {message.bodyBn}
       </blockquote>
       {message.source && (
-        <figcaption lang="bn" className="text-sm font-semibold text-[#6e5518] dark:text-gold">
+        <figcaption lang="bn" className="text-sm font-semibold text-gold-text">
           — {message.source}
         </figcaption>
       )}

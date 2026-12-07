@@ -26,7 +26,7 @@ export function Reflections({ questions }: { questions: string[] }) {
               aria-expanded={isOpen}
               aria-controls={`${baseId}-${k}`}
               onClick={() => setOpen((s) => s.map((v, j) => (j === k ? !v : v)))}
-              className="fd-press grid w-full grid-cols-[1fr_auto] items-center gap-3 rounded-2xl border border-gold/35 bg-surface/60 px-4 py-3 text-left hover:border-gold/70 focus-visible:outline-2 focus-visible:outline-accent dark:bg-surface/40"
+              className="fd-press grid w-full grid-cols-[1fr_auto] items-center gap-3 rounded-2xl border border-gold/35 bg-surface/60 px-4 py-3 text-left hover:border-gold/70 focus-visible:outline-2 focus-visible:outline-accent"
             >
               <span className="grid">
                 <span
@@ -52,7 +52,7 @@ export function Reflections({ questions }: { questions: string[] }) {
               </span>
               <svg
                 viewBox="0 0 24 24"
-                className={cn("size-5 text-[#6e5518] transition duration-300 motion-reduce:transition-none dark:text-gold", isOpen && "rotate-180")}
+                className={cn("size-5 text-gold-text transition duration-300 motion-reduce:transition-none", isOpen && "rotate-180")}
                 fill="none"
                 stroke="currentColor"
                 strokeWidth="2"

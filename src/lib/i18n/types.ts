@@ -4,6 +4,8 @@ export type Lang = "en" | "bn";
 export const LANGS: Lang[] = ["en", "bn"];
 export const DEFAULT_LANG: Lang = "en";
 export const LANG_COOKIE = "fd_lang";
+/** Set by the proxy: the language to use when there is no cookie (Bengali on the welcome page). */
+export const DEFAULT_LANG_HEADER = "x-fd-default-lang";
 
 /** Same shape as the English dictionary, every value a string. */
 export type Dictionary = {

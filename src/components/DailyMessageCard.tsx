@@ -28,7 +28,7 @@ export function DailyMessageCard({
     <div
       className={cn(
         "fd-fade-in relative mx-auto max-w-3xl overflow-hidden rounded-3xl border p-5 shadow-card sm:p-10",
-        "border-gold/45 bg-[#fbf6ea] dark:border-gold/30 dark:bg-surface/70 dark:backdrop-blur-md",
+        "border-parchment-border bg-parchment backdrop-blur-md",
       )}
     >
       {/* thin top band: gold, green and gold on Fridays */}
@@ -36,7 +36,7 @@ export function DailyMessageCard({
         aria-hidden
         className={cn(
           "absolute inset-x-0 top-0 h-1",
-          friday ? "bg-gradient-to-r from-[#1f7a5a] via-gold to-[#1f7a5a]" : "bg-gold",
+          friday ? "bg-gradient-to-r from-jumuah-dot via-gold to-jumuah-dot" : "bg-gold",
         )}
       />
 
@@ -45,8 +45,8 @@ export function DailyMessageCard({
           <p className="text-sm text-muted">{w[`greeting_${dayPart(hour)}`]}</p>
           <h2 className="text-xl font-bold">{w.todaysAyahHadith}</h2>
           {friday && (
-            <p className="mx-auto inline-flex items-center gap-2 rounded-full border border-[#1f7a5a]/35 bg-[#1f7a5a]/10 px-3 py-1 text-sm font-medium text-[#17604a] dark:text-[#7fd1b0]">
-              <span aria-hidden className="size-1.5 rounded-full bg-[#1f7a5a] dark:bg-[#7fd1b0]" />
+            <p className="mx-auto inline-flex items-center gap-2 rounded-full border border-jumuah-dot/35 bg-jumuah-dot/10 px-3 py-1 text-sm font-medium text-jumuah">
+              <span aria-hidden className="size-1.5 rounded-full bg-jumuah-dot" />
               {w.friday}
             </p>
           )}
@@ -62,7 +62,7 @@ export function DailyMessageCard({
             <p className="text-xs text-muted">{w.askYourselfHint}</p>
           </div>
           <Reflections questions={questions} />
-          <p lang="bn" className="pt-1 text-center text-sm text-[#6e5518] dark:text-gold">
+          <p lang="bn" className="pt-1 text-center text-sm text-gold-text">
             {w.tawfiq}
           </p>
         </div>

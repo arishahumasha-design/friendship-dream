@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { DEFAULT_LANG_HEADER, LANG_COOKIE } from "@/lib/i18n/types";
 import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from "@/lib/supabase/env";
 
 // Pages that need an ACTIVE member.
@@ -21,6 +22,11 @@ function matches(pathname: string, paths: string[]) {
 }
 
 export async function proxy(request: NextRequest) {
+  // The public welcome page is Bengali for visitors who never chose a language (no cookie is set,
+  // so the rest of the app keeps its own default). Never trust this header from the browser.
+  request.headers.delete(DEFAULT_LANG_HEADER);
+  if (request.nextUrl.pathname === "/" && !request.cookies.has(LANG_COOKIE)) request.headers.set(DEFAULT_LANG_HEADER, "bn");
+
   let response = NextResponse.next({ request });
 
   const supabase = createServerClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {

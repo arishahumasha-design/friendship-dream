@@ -31,6 +31,16 @@ export function ThemeToggle() {
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- localStorage is only readable after mount
     setPref(readPref());
+    // React can rebuild <html> (e.g. after a hydration error caused by a browser extension) and drop
+    // the attributes set by the inline theme script. Put them back with the same rule, at once.
+    const html = document.documentElement;
+    const keep = () => {
+      if (!html.hasAttribute("data-theme") || !html.hasAttribute("data-theme-pref")) applyTheme(readPref());
+    };
+    keep();
+    const observer = new MutationObserver(keep);
+    observer.observe(html, { attributes: true, attributeFilter: ["data-theme", "data-theme-pref"] });
+    return () => observer.disconnect();
   }, []);
 
   useEffect(() => {

@@ -1,7 +1,18 @@
 @import "tailwindcss";
 
-/* Dark mode follows the data-theme attribute on <html> (set before paint by an inline script). */
-@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+/* Dark mode follows the data-theme attribute on <html> (set before paint by an inline script).
+   Without the attribute (script blocked) it follows the system, exactly like the token fallback below,
+   so `dark:` classes and the colour tokens can never disagree. */
+@custom-variant dark {
+  &:where([data-theme="dark"], [data-theme="dark"] *) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    &:where(:root:not([data-theme]), :root:not([data-theme]) *) {
+      @slot;
+    }
+  }
+}
 
 /* ---------- Design tokens ----------
    Navy + gold palette. "accent" = the main action color: navy in light mode, gold in dark mode.
@@ -34,6 +45,13 @@
   --danger: #b42318;
   --danger-soft: rgb(180 35 24 / 0.08);
   --shadow: 0 1px 2px rgb(11 37 69 / 0.05), 0 10px 28px -16px rgb(11 37 69 / 0.24);
+  /* message cards (welcome page) */
+  --parchment: #fbf6ea;
+  --parchment-border: rgb(184 144 47 / 0.45);
+  --gold-text: #6e5518;
+  --jumuah: #17604a;
+  --jumuah-dot: #1f7a5a;
+  --blob-navy: rgb(11 37 69 / 0.28);
   color-scheme: light;
 }
 
@@ -63,6 +81,13 @@
   --danger: #f97066;
   --danger-soft: rgb(249 112 102 / 0.12);
   --shadow: 0 10px 30px -14px rgb(0 0 0 / 0.5);
+  /* message cards (welcome page) */
+  --parchment: rgb(17 28 48 / 0.72);
+  --parchment-border: rgb(212 175 90 / 0.3);
+  --gold-text: #d4af5a;
+  --jumuah: #7fd1b0;
+  --jumuah-dot: #7fd1b0;
+  --blob-navy: rgb(76 117 184 / 0.26);
   color-scheme: dark;
 }
 
@@ -94,6 +119,13 @@
     --danger: #f97066;
     --danger-soft: rgb(249 112 102 / 0.12);
     --shadow: 0 10px 30px -14px rgb(0 0 0 / 0.5);
+    /* message cards (welcome page) */
+    --parchment: rgb(17 28 48 / 0.72);
+    --parchment-border: rgb(212 175 90 / 0.3);
+    --gold-text: #d4af5a;
+    --jumuah: #7fd1b0;
+    --jumuah-dot: #7fd1b0;
+    --blob-navy: rgb(76 117 184 / 0.26);
     color-scheme: dark;
   }
 }
@@ -120,6 +152,11 @@
   --color-paid-fg: var(--paid-fg);
   --color-danger: var(--danger);
   --color-danger-soft: var(--danger-soft);
+  --color-parchment: var(--parchment);
+  --color-parchment-border: var(--parchment-border);
+  --color-gold-text: var(--gold-text);
+  --color-jumuah: var(--jumuah);
+  --color-jumuah-dot: var(--jumuah-dot);
 
   --shadow-card: var(--shadow);
 

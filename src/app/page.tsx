@@ -112,7 +112,7 @@ export default async function WelcomePage() {
             {values.map((v) => (
               <li key={v.title}>
                 <Card className="h-full space-y-3">
-                  <span className="grid size-11 place-items-center rounded-2xl bg-gold/20 text-[#6e5518] dark:text-gold">
+                  <span className="grid size-11 place-items-center rounded-2xl bg-gold/20 text-gold-text">
                     <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
                       <path d={v.icon} />
                     </svg>
