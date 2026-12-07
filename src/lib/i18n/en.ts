@@ -107,6 +107,12 @@ export const en = {
     reflections: "নিজেকে জিজ্ঞেস করি (ask yourself)",
     reflectionsHint: "Up to 3 optional questions in Bengali, at most 140 characters each. Empty boxes are left out.",
     errReflection: "Each question can be at most 140 characters.",
+    showIn: "Where to show",
+    showInHint: "Today's card = message of the day; big section = the animated section.",
+    showIn_daily: "Today's card",
+    showIn_showcase: "Big section",
+    showIn_both: "Both",
+    notReady018: "This placement needs the database update: run supabase/migrations/018_message_show_in.sql first.",
     notReady017: "Questions need the database update: run supabase/migrations/017_message_reflections.sql first.",
   },
   landing: {

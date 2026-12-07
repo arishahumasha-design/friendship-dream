@@ -4,6 +4,10 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 export const MESSAGE_KINDS = ["hadith", "quran", "quote"] as const;
 export type MessageKind = (typeof MESSAGE_KINDS)[number];
 
+/** Where a message appears on the welcome page (migration 018). */
+export const SHOW_IN = ["both", "daily", "showcase"] as const;
+export type ShowIn = (typeof SHOW_IN)[number];
+
 export type Message = {
   id: string;
   kind: MessageKind;
@@ -17,6 +21,8 @@ export type Message = {
   verified: boolean;
   /** 0 to 3 "ask yourself" questions (migration 017). */
   reflections: string[];
+  /** 'both' until migration 018 is run. */
+  showIn: ShowIn;
 };
 
 /** At most this many questions per message, each at most REFLECTION_MAX characters. */
@@ -28,7 +34,8 @@ export const FALLBACK_REFLECTIONS = ["আজ কি একটা ভালো �
 
 /** Only columns anon is allowed to read (not created_by). */
 const BASE_COLUMNS = "id, kind, body_bn, arabic, source, category, status, is_pinned, sort_order, verified_by_admin";
-const COLUMNS = `${BASE_COLUMNS}, reflection_bn`;
+// newest first: if a column is missing (migration not run yet) the next, shorter list is tried
+const COLUMN_SETS = [`${BASE_COLUMNS}, reflection_bn, show_in`, `${BASE_COLUMNS}, reflection_bn`, BASE_COLUMNS];
 
 /**
  * `publishedOnly` filters explicitly: admins may also read drafts, and drafts must never
@@ -44,9 +51,12 @@ export async function loadMessages(supabase: SupabaseClient, { publishedOnly }: 
     if (publishedOnly) q = q.eq("status", "published");
     return q;
   };
-  let { data, error } = await query(COLUMNS);
-  // 017 not run yet: the column does not exist, so read the messages without questions
-  if (error?.code === "42703") ({ data, error } = await query(BASE_COLUMNS));
+  let { data, error } = await query(COLUMN_SETS[0]);
+  // 017 / 018 not run yet: the column does not exist, so read without it
+  for (const columns of COLUMN_SETS.slice(1)) {
+    if (error?.code !== "42703") break;
+    ({ data, error } = await query(columns));
+  }
   if (error) console.error("messages error code:", error.code ?? "unknown");
   const rows: Message[] = ((data ?? []) as unknown as Record<string, unknown>[]).map((r) => ({
     id: String(r.id),
@@ -62,6 +72,7 @@ export async function loadMessages(supabase: SupabaseClient, { publishedOnly }: 
     reflections: Array.isArray(r.reflection_bn)
       ? (r.reflection_bn as unknown[]).filter((q): q is string => typeof q === "string" && q.trim() !== "").slice(0, MAX_REFLECTIONS)
       : [],
+    showIn: (SHOW_IN as readonly unknown[]).includes(r.show_in) ? (r.show_in as ShowIn) : "both",
   }));
   return { rows, failed: !!error };
 }
@@ -87,6 +98,15 @@ export function dayPart(hour: number): DayPart {
 export function dayOfYear(now = new Date()) {
   const [y, m, d] = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Dhaka" }).format(now).split("-").map(Number);
   return Math.round((Date.UTC(y, m - 1, d) - Date.UTC(y, 0, 0)) / 86_400_000);
+}
+
+/**
+ * The messages for one place on the welcome page. Falls back to all of them
+ * when none is marked for that place, so the place is never empty while messages exist.
+ */
+export function messagesFor(place: "daily" | "showcase", published: Message[]) {
+  const mine = published.filter((m) => m.showIn === place || m.showIn === "both");
+  return mine.length ? mine : published;
 }
 
 /** The pinned message if there is one, otherwise one picked by the date, so it changes every day. */

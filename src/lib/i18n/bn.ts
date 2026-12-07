@@ -109,6 +109,12 @@ export const bn: Dictionary = {
     reflections: "নিজেকে জিজ্ঞেস করি",
     reflectionsHint: "ঐচ্ছিক, সর্বোচ্চ ৩টি প্রশ্ন, প্রতিটি সর্বোচ্চ ১৪০ অক্ষর। খালি ঘর বাদ যাবে।",
     errReflection: "প্রতিটি প্রশ্ন সর্বোচ্চ ১৪০ অক্ষর হতে পারে।",
+    showIn: "কোথায় দেখাবে",
+    showInHint: "আজকের কার্ড = দিনের বাণী; বড় সেকশন = চলমান বাণীর অংশ।",
+    showIn_daily: "আজকের কার্ড",
+    showIn_showcase: "বড় সেকশন",
+    showIn_both: "দুটোতেই",
+    notReady018: "এই অবস্থানের জন্য ডাটাবেস আপডেট লাগবে: আগে supabase/migrations/018_message_show_in.sql চালান।",
     notReady017: "প্রশ্নের জন্য ডাটাবেস আপডেট লাগবে: আগে supabase/migrations/017_message_reflections.sql চালান।",
   },
   landing: {

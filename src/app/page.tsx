@@ -6,7 +6,7 @@ import { ButtonLink, Card } from "@/components/ui";
 import { getCurrentProfile } from "@/lib/auth";
 import { loadSiteContent, pickText, SITE_KEYS } from "@/lib/content";
 import { getI18n } from "@/lib/i18n/server";
-import { dhakaClock, loadMessages, messageOfTheDay } from "@/lib/messages";
+import { dayOfYear, dhakaClock, loadMessages, messageOfTheDay, messagesFor } from "@/lib/messages";
 import { createClient } from "@/lib/supabase/server";
 
 /**
@@ -26,9 +26,13 @@ export default async function WelcomePage() {
   const intro = pickText(texts.get("home_message_2"), lang, t.landing.fallback2);
   const extra = pickText(texts.get("home_message_3"), lang); // optional: empty = not shown
 
-  const today = messageOfTheDay(messages);
+  // each place has its own list (show_in); the day is counted on the server, Dhaka date
+  const day = dayOfYear();
+  const daily = messagesFor("daily", messages);
+  const showcase = messagesFor("showcase", messages);
+  const today = messageOfTheDay(daily, day);
   const todaysSacred =
-    today && today.kind !== "quote" ? today : messageOfTheDay(messages.filter((m) => m.kind !== "quote"));
+    today && today.kind !== "quote" ? today : messageOfTheDay(daily.filter((m) => m.kind !== "quote"), day);
   const clock = dhakaClock();
   const kindLabels = { hadith: w.kind_hadith, quran: w.kind_quran, quote: w.kind_quote };
 
@@ -86,7 +90,7 @@ export default async function WelcomePage() {
           <Card className="mx-auto w-full max-w-md space-y-4 border-t-4 border-t-gold">
             <h2 className="text-center text-lg font-bold">{w.todaysMessage}</h2>
             {today ? (
-              <RotatingMessages messages={messages} first={today} kindLabels={kindLabels} />
+              <RotatingMessages messages={daily} first={today} kindLabels={kindLabels} />
             ) : (
               <div className="space-y-4 py-4 text-center">
                 <Logo size={96} className="mx-auto" />
@@ -96,10 +100,7 @@ export default async function WelcomePage() {
           </Card>
         </section>
 
-        {today && (
-          // starts with the same message of the day as the card above (picked on the server, Dhaka date)
-          <MessageShowcase messages={messages} startIndex={messages.indexOf(today)} />
-        )}
+        {showcase.length > 0 && <MessageShowcase messages={showcase} startIndex={day % showcase.length} />}
 
         <section id="about-us" className="fd-reveal mx-auto w-full max-w-6xl scroll-mt-24 space-y-6 px-4">
           <div className="mx-auto max-w-2xl space-y-2 text-center">

@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { getCurrentProfile, isAdminRole } from "@/lib/auth";
 import { getI18n } from "@/lib/i18n/server";
-import { MAX_REFLECTIONS, MESSAGE_KINDS, REFLECTION_MAX, type MessageKind } from "@/lib/messages";
+import { MAX_REFLECTIONS, MESSAGE_KINDS, REFLECTION_MAX, SHOW_IN, type MessageKind, type ShowIn } from "@/lib/messages";
 import { createClient } from "@/lib/supabase/server";
 
 /**
@@ -25,7 +25,9 @@ async function asAdmin() {
 function fail(t: Awaited<ReturnType<typeof getI18n>>["t"], error: { code?: string; message?: string }): MessageResult {
   if (error.code === "42501") return { ok: false, message: t.content.errNotAllowed };
   // reflection_bn missing: migration 017 not run yet
-  if (error.code === "42703" || error.code === "PGRST204") return { ok: false, message: t.messagesAdmin.notReady017 };
+  if (error.code === "42703" || error.code === "PGRST204") {
+    return { ok: false, message: error.message?.includes("show_in") ? t.messagesAdmin.notReady018 : t.messagesAdmin.notReady017 };
+  }
   if (error.code === "23514" && error.message?.includes("messages_hadith_verified")) {
     return { ok: false, message: t.messagesAdmin.errVerify };
   }
@@ -55,6 +57,8 @@ export async function saveMessage(input: unknown): Promise<MessageResult> {
   const category = text(i.category);
   const verified = i.verified === true;
   const sortOrder = Number(i.sortOrder);
+  const showIn = (SHOW_IN as readonly unknown[]).includes(i.showIn) ? (i.showIn as ShowIn) : null;
+  if (!showIn) return { ok: false, message: a.t.content.errGeneric };
   if (!Array.isArray(i.reflections) || i.reflections.length > MAX_REFLECTIONS) return { ok: false, message: a.t.content.errGeneric };
   const reflections = i.reflections.map(text).filter(Boolean);
 
@@ -78,15 +82,19 @@ export async function saveMessage(input: unknown): Promise<MessageResult> {
     sort_order: sortOrder,
     reflection_bn: reflections.length ? reflections : null,
   };
+  const id = isUuid(i.id) ? i.id : null;
+  const write = (values: Record<string, unknown>) =>
+    id
+      ? a.supabase.from("messages").update(values).eq("id", id).select("id")
+      : a.supabase.from("messages").insert(values).select("id");
 
-  if (isUuid(i.id)) {
-    const { data, error } = await a.supabase.from("messages").update(row).eq("id", i.id).select("id");
-    if (error) return fail(a.t, error);
-    if (!data || data.length === 0) return { ok: false, message: a.t.content.errNotFound };
-  } else {
-    const { error } = await a.supabase.from("messages").insert(row);
-    if (error) return fail(a.t, error);
+  let { data, error } = await write({ ...row, show_in: showIn });
+  // 018 not run yet: 'both' is what every message means anyway, so save without the column
+  if (error && (error.code === "PGRST204" || error.code === "42703") && error.message?.includes("show_in") && showIn === "both") {
+    ({ data, error } = await write(row));
   }
+  if (error) return fail(a.t, error);
+  if (!data || data.length === 0) return { ok: false, message: a.t.content.errNotFound };
   return done();
 }
 

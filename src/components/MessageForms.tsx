@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { deleteMessage, saveMessage, setMessageFlag, type MessageResult } from "@/app/actions/messages";
-import { MAX_REFLECTIONS, MESSAGE_KINDS, REFLECTION_MAX, type Message, type MessageKind } from "@/lib/messages";
+import { MAX_REFLECTIONS, MESSAGE_KINDS, REFLECTION_MAX, SHOW_IN, type Message, type MessageKind, type ShowIn } from "@/lib/messages";
 import { useI18n } from "./I18nProvider";
 import { Alert, Button, Card, Chip, Field, Select, TextArea } from "./ui";
 
@@ -26,6 +26,7 @@ export function MessageForm({ message, onDone }: { message?: Message; onDone?: (
     sortOrder: "0",
     verified: false,
     reflections: ["", "", ""],
+    showIn: "both" as ShowIn,
   };
   const [f, setF] = useState(
     message
@@ -40,6 +41,7 @@ export function MessageForm({ message, onDone }: { message?: Message; onDone?: (
           // after an edit the source has to be checked and ticked again
           verified: false,
           reflections: Array.from({ length: MAX_REFLECTIONS }, (_, k) => message.reflections[k] ?? ""),
+          showIn: message.showIn,
         }
       : empty,
   );
@@ -79,6 +81,13 @@ export function MessageForm({ message, onDone }: { message?: Message; onDone?: (
       {f.kind !== "quote" && (
         <TextArea id={`ma-${id}`} lang="ar" dir="rtl" label={m.arabic} hint={m.arabicHint} value={f.arabic} onChange={set("arabic")} maxLength={1000} />
       )}
+      <Select id={`mw-${id}`} label={m.showIn} hint={m.showInHint} value={f.showIn} onChange={set("showIn")}>
+        {SHOW_IN.map((p) => (
+          <option key={p} value={p}>
+            {m[`showIn_${p}`]}
+          </option>
+        ))}
+      </Select>
       <Field id={`ms-${id}`} label={m.source} hint={m.sourceHint} value={f.source} onChange={set("source")} maxLength={200} />
       <div className="grid gap-4 sm:grid-cols-3">
         <Field id={`mc-${id}`} label={m.category} value={f.category} onChange={set("category")} maxLength={40} list="message-categories" />
@@ -163,6 +172,7 @@ export function MessageAdminRow({ message }: { message: Message }) {
         <Chip>{t.welcome[`kind_${message.kind}`]}</Chip>
         <Chip tone={message.published ? "accent" : "neutral"}>{message.published ? m.status_published : m.status_draft}</Chip>
         {message.pinned && <Chip tone="gold">{m.pinned}</Chip>}
+        <Chip>{m[`showIn_${message.showIn}`]}</Chip>
         {message.category && <Chip>{message.category}</Chip>}
       </div>
 
