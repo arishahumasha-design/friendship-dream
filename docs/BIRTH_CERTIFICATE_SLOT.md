@@ -1,49 +1,39 @@
-# Plan: birth registration certificate upload slot (NOT applied yet)
+# Nominee identity proof (birth certificate / passport / NID) — DONE
 
-Status: proposal only. Nothing below has been run on the database. Ibrahim decides first.
+Status: applied on 2026-12-07. Ibrahim ran the SQL on production; the app code follows it.
 
-## How file slots work today
+## The rule
 
-- `src/lib/members.ts` → `DOC_KINDS` lists the document kinds; `FileSlot = "photo" | DocKind`.
-  `REQUIRED_FILES` = what must exist before an admin can approve; `PDF_SLOTS` = slots that also accept PDF.
-- `ProfileForm.tsx` renders one upload box per slot (`MEMBER_SLOTS`, `NOMINEE_SLOTS`).
-- Upload: the file goes to the private `documents` bucket at `<user-id>/<slot>-<time>.<ext>`, then one row is
-  inserted into `public.member_documents (member_id, kind, storage_path)`. The newest row per kind is the current file.
-- Database: `member_documents.kind` has type `public.doc_kind`, an enum:
-  `('nid_front','nid_back','signature','passport','nominee_photo','nominee_nid','other')`.
-  Inserting `kind = 'birth_certificate'` fails today with "invalid input value for enum".
-- Storage policies (`documents upload` → `storage_upload_ok()`) only check the bucket, the folder (= own user id,
-  or admin), the file name pattern `[A-Za-z0-9_-]{8,64}.(jpg|jpeg|png|webp|pdf)` and a cap of 40 files per member.
-  They do not look at the kind. `birth_certificate-1733550000000.webp` already passes. **No storage policy change needed.**
-- `member_documents` RLS (`docs_select/docs_insert/docs_delete`) is also kind-agnostic. **No RLS change needed.**
+- The nominee needs **one** identity proof:
+  nominee NID **front and back**, **or** nominee passport, **or** nominee birth registration certificate.
+  (A nominee is often a child with no NID or passport.)
+- If none is complete, the "missing items" list shows **one** item ("Nominee ID proof … any one").
+  An NID with only the front side does not count.
+- The member's own NID (front + back) is still required exactly as before.
+- Nominee text fields: the number field takes an NID, passport or birth registration number;
+  nominee phone is optional.
 
-## What is needed
+## Database (already run)
 
-### 1. Migration (one line; shown, not applied)
-
-`supabase/migrations/015_birth_certificate.sql`:
+`supabase/migrations/015_nominee_id_proof.sql`:
 
 ```sql
--- 015: allow a birth registration certificate as a member document.
--- Only adds a new enum value. No RLS, storage policy or money change.
-alter type public.doc_kind add value if not exists 'birth_certificate' after 'passport';
+alter type public.doc_kind add value if not exists 'nominee_nid_back'          after 'nominee_nid';
+alter type public.doc_kind add value if not exists 'nominee_passport'          after 'nominee_nid_back';
+alter type public.doc_kind add value if not exists 'nominee_birth_certificate' after 'nominee_passport';
 ```
 
-(`ALTER TYPE ... ADD VALUE` cannot be undone with a simple statement, but an unused enum value is harmless.)
-`production_setup.sql` / `schema.sql` would get the same value in the `create type` line so a fresh setup matches.
+The `create type public.doc_kind` line in `schema.sql` and `production_setup.sql` lists the same values,
+so a fresh setup matches. No RLS, storage policy or constraint change: those do not look at the kind.
+The existing `nominee_nid` rows are the front side; nothing was renamed or moved.
 
-### 2. App changes (after the migration has run)
+## App
 
-- `src/lib/members.ts`: add `"birth_certificate"` to `DOC_KINDS`; add it to `PDF_SLOTS`
-  (online BDRIS certificates are often PDFs). Add to `REQUIRED_FILES` only if Ibrahim wants it required.
-- `src/lib/upload.ts`: add the crop spec
-  `birth_certificate: { aspect: 1 / 1.414, width: 1000, height: 1414, quality: 0.8, minQuality: 0.7, targetBytes: 250 * 1024 }`.
-  Photos of the paper get the crop screen; PDFs upload as they are.
-- `src/components/ProfileForm.tsx`: add `"birth_certificate"` to `MEMBER_SLOTS`; mark it optional like passport if not required.
-- `src/lib/i18n/en.ts` / `bn.ts`: `files.birth_certificate` = "Birth certificate" / "জন্ম নিবন্ধন সনদ".
-- Admin member page picks it up automatically (it loops over `DOC_KINDS`).
-
-### Questions for Ibrahim
-
-1. Required for approval, or optional (like passport)?
-2. For the member only, or for the nominee too?
+- `src/lib/members.ts`: new kinds in `DOC_KINDS`; `nominee_nid` removed from `REQUIRED_FILES`;
+  `NOMINEE_ID_PROOF_SLOTS` + `hasNomineeIdProof()`; missing item `nominee_id_proof`;
+  `NOMINEE_REQUIRED` without phone; PDF also for nominee passport and birth certificate.
+- `src/lib/upload.ts`: crop for nominee NID back (ID card shape) and the birth certificate
+  (portrait 1:1.414 → 1000x1414 WebP, q 0.8). Nominee passport: no crop. PDFs: never cropped.
+- `src/components/ProfileForm.tsx`: nominee photo, then an "ID proof" group with a hint and four slots;
+  number field accepts NID (10/13/17 digits), birth registration (17 digits) or passport (e.g. A01234567).
+- Admin pages show the new files and the new missing item automatically.

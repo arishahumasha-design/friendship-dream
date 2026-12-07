@@ -12,7 +12,8 @@ create type public.review_status as enum ('pending', 'approved', 'rejected');
 create type public.pay_method    as enum ('bank', 'bkash', 'nagad', 'rocket', 'cash', 'other');
 create type public.deposit_kind  as enum ('monthly', 'yearly', 'late_fee', 'other');
 create type public.doc_kind      as enum ('nid_front', 'nid_back', 'signature', 'passport',
-                                          'nominee_photo', 'nominee_nid', 'other');
+                                          'nominee_photo', 'nominee_nid', 'nominee_nid_back',
+                                          'nominee_passport', 'nominee_birth_certificate', 'other');
 
 -- ---------- Tables ----------
 create table public.profiles (

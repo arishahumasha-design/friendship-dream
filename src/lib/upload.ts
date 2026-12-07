@@ -42,9 +42,11 @@ export type CropSpec = {
 const PHOTO: CropSpec = { aspect: 7 / 9, width: 420, height: 540, quality: 0.82, minQuality: 0.62, targetBytes: 40 * 1024 };
 /** ID card, 85.6 x 54 mm. */
 const ID_CARD: CropSpec = { aspect: 85.6 / 54, width: 1026, height: 648, quality: 0.85, minQuality: 0.74, targetBytes: 150 * 1024 };
+/** Birth registration certificate: portrait, A4-like (1 : 1.414). */
+const A4_PORTRAIT: CropSpec = { aspect: 1 / 1.414, width: 1000, height: 1414, quality: 0.8, minQuality: 0.7, targetBytes: 250 * 1024 };
 
 /**
- * Slots that get the crop screen. Signature and passport keep the old behaviour
+ * Slots that get the crop screen. Signature and passports keep the old behaviour
  * (shrink only, no crop). PDFs are never cropped.
  */
 export const CROP_SPECS: Partial<Record<UploadSlot, CropSpec>> = {
@@ -53,6 +55,8 @@ export const CROP_SPECS: Partial<Record<UploadSlot, CropSpec>> = {
   nid_front: ID_CARD,
   nid_back: ID_CARD,
   nominee_nid: ID_CARD,
+  nominee_nid_back: ID_CARD,
+  nominee_birth_certificate: A4_PORTRAIT,
 };
 
 /** Area of the source picture to keep, in the picture's own pixels (after EXIF rotation). */

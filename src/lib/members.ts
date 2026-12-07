@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { MemberStatus, UserRole } from "./auth";
+import type { Dictionary } from "./i18n/types";
 
 /** Files kept in the private 'documents' bucket (the member photo lives in 'avatars'). */
 export const DOC_KINDS = [
@@ -8,7 +9,10 @@ export const DOC_KINDS = [
   "signature",
   "passport",
   "nominee_photo",
-  "nominee_nid",
+  "nominee_nid", // nominee NID, front side
+  "nominee_nid_back",
+  "nominee_passport",
+  "nominee_birth_certificate",
 ] as const;
 export type DocKind = (typeof DOC_KINDS)[number];
 
@@ -21,11 +25,29 @@ export const REQUIRED_FILES: FileSlot[] = [
   "nid_back",
   "signature",
   "nominee_photo",
-  "nominee_nid",
 ];
 
+/**
+ * The nominee needs ONE identity proof (a child nominee often has only a birth certificate):
+ * NID front AND back, or a passport, or a birth registration certificate.
+ */
+export const NOMINEE_ID_PROOF_SLOTS: FileSlot[] = [
+  "nominee_nid",
+  "nominee_nid_back",
+  "nominee_passport",
+  "nominee_birth_certificate",
+];
+
+export function hasNomineeIdProof(have: Set<FileSlot>) {
+  return (
+    (have.has("nominee_nid") && have.has("nominee_nid_back")) ||
+    have.has("nominee_passport") ||
+    have.has("nominee_birth_certificate")
+  );
+}
+
 /** Slots where a PDF is accepted as well as an image. */
-export const PDF_SLOTS: FileSlot[] = ["nid_front", "nid_back", "passport"];
+export const PDF_SLOTS: FileSlot[] = ["nid_front", "nid_back", "passport", "nominee_passport", "nominee_birth_certificate"];
 
 export const MAX_FILE_BYTES = 5 * 1024 * 1024;
 export const SIGNED_URL_SECONDS = 60;
@@ -75,7 +97,7 @@ export type MemberRecord = {
   missing: MissingItem[];
 };
 
-export type MissingItem = "personal" | "nominee" | FileSlot;
+export type MissingItem = "personal" | "nominee" | "nominee_id_proof" | FileSlot;
 
 const PROFILE_COLUMNS =
   "id, member_no, email, full_name, full_name_bn, father_name, mother_name, dob, phone, address_present, address_permanent, photo_path, role, status, joined_on, review_note, created_at";
@@ -91,10 +113,19 @@ export const PERSONAL_REQUIRED = [
   "addressPermanent",
 ] as const satisfies readonly (keyof MemberProfile)[];
 
-export const NOMINEE_REQUIRED: (keyof Nominee)[] = ["name", "relation", "phone", "address", "nidNumber"];
+/** Nominee phone is optional (a child nominee may have none). nidNumber = NID, passport or birth registration number. */
+export const NOMINEE_REQUIRED: (keyof Nominee)[] = ["name", "relation", "address", "nidNumber"];
 
 export function isPdfPath(path: string) {
   return path.toLowerCase().endsWith(".pdf");
+}
+
+/** Text for one "missing" item (profile checklist and admin member page). */
+export function missingLabel(t: Dictionary, m: MissingItem) {
+  if (m === "personal") return t.profile.missingPersonal;
+  if (m === "nominee") return t.profile.missingNominee;
+  if (m === "nominee_id_proof") return t.profile.missingNomineeIdProof;
+  return t.files[m];
 }
 
 /** What is still missing before an admin can approve. */
@@ -108,6 +139,7 @@ export function findMissing(
   if (PERSONAL_REQUIRED.some((k) => !String(profile[k] ?? "").trim())) missing.push("personal");
   if (!nominee || NOMINEE_REQUIRED.some((k) => !nominee[k].trim())) missing.push("nominee");
   for (const slot of REQUIRED_FILES) if (!have.has(slot)) missing.push(slot);
+  if (!hasNomineeIdProof(have)) missing.push("nominee_id_proof");
   return missing;
 }
 

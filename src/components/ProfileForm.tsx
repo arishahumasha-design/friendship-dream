@@ -4,6 +4,8 @@ import { useRouter } from "next/navigation";
 import { useId, useState, type FormEvent } from "react";
 import type { ErrorKey } from "@/lib/i18n/types";
 import {
+  missingLabel,
+  NOMINEE_ID_PROOF_SLOTS,
   PDF_SLOTS,
   todayInDhaka,
   type FileSlot,
@@ -19,7 +21,8 @@ import { useI18n } from "./I18nProvider";
 import { Alert, Button, Card, Chip, Field, TextArea } from "./ui";
 
 const PHONE_RE = /^01[3-9]\d{8}$/;
-const NID_RE = /^(\d{10}|\d{13}|\d{17})$/;
+/** Nominee ID number: NID (10/13/17 digits), birth registration (17 digits) or passport (1-2 letters + 7-8 digits). */
+const ID_NUMBER_RE = /^(\d{10}|\d{13}|\d{17}|[A-Z]{1,2}\d{7,8})$/;
 
 /** "+880 1712-345678" → "01712345678" */
 function normalizePhone(v: string) {
@@ -46,7 +49,7 @@ type Personal = {
 type SlotState = { busy?: boolean; error?: ErrorKey; done?: boolean; localUrl?: string | null };
 
 const MEMBER_SLOTS: FileSlot[] = ["photo", "nid_front", "nid_back", "signature", "passport"];
-const NOMINEE_SLOTS: FileSlot[] = ["nominee_photo", "nominee_nid"];
+const NOMINEE_SLOTS: FileSlot[] = ["nominee_photo"];
 
 export function ProfileForm({ record, mode }: { record: MemberRecord; mode: "complete" | "edit" }) {
   const { t } = useI18n();
@@ -87,11 +90,11 @@ export function ProfileForm({ record, mode }: { record: MemberRecord; mode: "com
 
     const phone = normalizePhone(personal.phone);
     const nomineePhone = normalizePhone(nominee.phone);
-    const nid = nominee.nidNumber.replace(/\s/g, "");
+    const nid = nominee.nidNumber.replace(/[\s-]/g, "").toUpperCase();
     const today = todayInDhaka();
     if (phone && !PHONE_RE.test(phone)) return setResult({ ok: false, error: "phoneInvalid" });
     if (nomineePhone && !PHONE_RE.test(nomineePhone)) return setResult({ ok: false, error: "phoneInvalid" });
-    if (nid && !NID_RE.test(nid)) return setResult({ ok: false, error: "nidInvalid" });
+    if (nid && !ID_NUMBER_RE.test(nid)) return setResult({ ok: false, error: "nidInvalid" });
     if (personal.dob && (personal.dob > today || personal.dob < "1900-01-01")) {
       return setResult({ ok: false, error: "dobInvalid" });
     }
@@ -299,7 +302,7 @@ export function ProfileForm({ record, mode }: { record: MemberRecord; mode: "com
             <Field id="nomineeName" label={t.profile.nomineeName} value={nominee.name} onChange={setN("name")} />
             <Field id="nomineeRelation" label={t.profile.nomineeRelation} hint={t.profile.nomineeRelationHint} value={nominee.relation} onChange={setN("relation")} />
             <Field id="nomineePhone" type="tel" inputMode="tel" label={t.profile.nomineePhone} hint={t.profile.phoneHint} value={nominee.phone} onChange={setN("phone")} />
-            <Field id="nomineeNid" inputMode="numeric" label={t.profile.nomineeNid} hint={t.profile.nomineeNidHint} value={nominee.nidNumber} onChange={setN("nidNumber")} autoComplete="off" />
+            <Field id="nomineeNid" autoCapitalize="characters" label={t.profile.nomineeNid} hint={t.profile.nomineeNidHint} value={nominee.nidNumber} onChange={setN("nidNumber")} autoComplete="off" />
           </div>
           <TextArea id="nomineeAddress" label={t.profile.nomineeAddress} value={nominee.address} onChange={setN("address")} />
         </Card>
@@ -323,6 +326,11 @@ export function ProfileForm({ record, mode }: { record: MemberRecord; mode: "com
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">{MEMBER_SLOTS.map(renderSlot)}</div>
         <h3 className="pt-2 text-base font-bold">{t.profile.nomineeFilesTitle}</h3>
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">{NOMINEE_SLOTS.map(renderSlot)}</div>
+        <div className="space-y-1 pt-2">
+          <h4 className="text-sm font-bold">{t.profile.nomineeIdProofTitle}</h4>
+          <p className="text-sm text-muted">{t.profile.nomineeIdProofHint}</p>
+        </div>
+        <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">{NOMINEE_ID_PROOF_SLOTS.map(renderSlot)}</div>
       </Card>
 
       {cropping && (
@@ -343,8 +351,7 @@ export function ProfileForm({ record, mode }: { record: MemberRecord; mode: "com
 export function Checklist({ missing }: { missing: MissingItem[] }) {
   const { t } = useI18n();
   if (!missing.length) return <Alert tone="success">{t.profile.checklistDone}</Alert>;
-  const label = (m: MissingItem) =>
-    m === "personal" ? t.profile.missingPersonal : m === "nominee" ? t.profile.missingNominee : t.files[m];
+  const label = (m: MissingItem) => missingLabel(t, m);
   return (
     <div className="rounded-3xl border border-border bg-surface p-5 backdrop-blur">
       <p className="text-sm font-semibold">{t.profile.checklistTitle}</p>
@@ -358,3 +365,4 @@ export function Checklist({ missing }: { missing: MissingItem[] }) {
     </div>
   );
 }
+

@@ -5,7 +5,7 @@ import { Avatar, statusTone } from "@/components/MemberBits";
 import { Card, Chip } from "@/components/ui";
 import { isAdminRole, requireAdmin } from "@/lib/auth";
 import { getI18n } from "@/lib/i18n/server";
-import { DOC_KINDS, loadMemberRecord, type FileSlot } from "@/lib/members";
+import { DOC_KINDS, loadMemberRecord, missingLabel, type FileSlot } from "@/lib/members";
 import { createClient } from "@/lib/supabase/server";
 import { MemberActions } from "./MemberActions";
 
@@ -61,8 +61,6 @@ export default async function AdminMemberPage({ params }: PageProps<"/admin/memb
       ]
     : [];
   const slots: FileSlot[] = ["photo", ...DOC_KINDS];
-  const missingLabel = (m: (typeof missing)[number]) =>
-    m === "personal" ? t.profile.missingPersonal : m === "nominee" ? t.profile.missingNominee : t.files[m];
 
   return (
     <div className="mx-auto w-full max-w-5xl px-4 py-8 sm:py-10">
@@ -92,7 +90,7 @@ export default async function AdminMemberPage({ params }: PageProps<"/admin/memb
               <ul className="mt-2 flex flex-wrap gap-2">
                 {missing.map((m) => (
                   <li key={m}>
-                    <Chip tone="gold">{missingLabel(m)}</Chip>
+                    <Chip tone="gold">{missingLabel(t, m)}</Chip>
                   </li>
                 ))}
               </ul>
