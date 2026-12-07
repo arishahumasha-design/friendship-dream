@@ -1,4 +1,5 @@
 import { Logo } from "@/components/Logo";
+import { MessageShowcase } from "@/components/MessageShowcase";
 import { MessageText } from "@/components/MessageText";
 import { RotatingMessages } from "@/components/RotatingMessages";
 import { ButtonLink, Card } from "@/components/ui";
@@ -60,8 +61,8 @@ export default async function WelcomePage() {
         <div className="fd-orb left-1/4 top-[52rem] size-72 [--orb:rgb(184_144_47/0.16)] [animation-delay:-11s]" />
       </div>
 
-      <div className="mx-auto w-full max-w-6xl space-y-16 px-4 pb-16 pt-10 sm:space-y-24 sm:pt-16">
-        <section className="grid items-center gap-10 lg:grid-cols-[1.2fr_1fr]">
+      <div className="space-y-16 pb-16 pt-10 sm:space-y-24 sm:pt-16">
+        <section className="mx-auto grid w-full max-w-6xl px-4 items-center gap-10 lg:grid-cols-[1.2fr_1fr]">
           <div className="fd-stagger space-y-6">
             <p className="inline-flex items-center gap-2 rounded-full border border-border bg-surface px-3 py-1 text-xs font-semibold uppercase tracking-wide text-accent">
               <span className="size-1.5 rounded-full bg-gold" />
@@ -94,7 +95,12 @@ export default async function WelcomePage() {
           </Card>
         </section>
 
-        <section id="about-us" className="fd-reveal scroll-mt-24 space-y-6">
+        {today && (
+          // starts with the same message of the day as the card above (picked on the server, Dhaka date)
+          <MessageShowcase messages={messages} startIndex={messages.indexOf(today)} />
+        )}
+
+        <section id="about-us" className="fd-reveal mx-auto w-full max-w-6xl scroll-mt-24 space-y-6 px-4">
           <div className="mx-auto max-w-2xl space-y-2 text-center">
             <h2 className="text-2xl font-bold sm:text-3xl">{w.about}</h2>
             <p className="text-muted text-pretty">{intro}</p>
@@ -117,7 +123,7 @@ export default async function WelcomePage() {
           </ul>
         </section>
 
-        <section className="fd-reveal">
+        <section className="fd-reveal mx-auto w-full max-w-6xl px-4">
           <dl className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
             {stats.map((s) => (
               <div key={s.label} className="flex flex-col-reverse rounded-3xl border border-hero-border bg-hero p-5 text-center text-hero-fg shadow-card">
@@ -129,7 +135,7 @@ export default async function WelcomePage() {
         </section>
 
         {todaysSacred && (
-          <section className="fd-reveal">
+          <section className="fd-reveal px-4">
             <Card className="mx-auto max-w-3xl space-y-5 border-t-4 border-t-gold sm:p-10">
               <h2 className="text-center text-xl font-bold">{w.todaysAyahHadith}</h2>
               <MessageText message={todaysSacred} kindLabel={kindLabels[todaysSacred.kind]} large />
@@ -137,7 +143,7 @@ export default async function WelcomePage() {
           </section>
         )}
 
-        <section className="fd-reveal space-y-4 text-center">
+        <section className="fd-reveal space-y-4 px-4 text-center">
           <h2 className="text-2xl font-bold sm:text-3xl">{w.finalTitle}</h2>
           <p className="mx-auto max-w-xl text-sm text-muted">{w.finalBody}</p>
           <div className="flex flex-wrap justify-center gap-3">

@@ -287,6 +287,68 @@ body {
   animation-play-state: paused !important;
 }
 
+/* ---------- Message showcase (MessageShowcase.tsx) ----------
+   Only opacity and transform are animated. Words and Arabic wait until the section has been seen. */
+.fd-blob {
+  position: absolute;
+  border-radius: 9999px;
+  background: radial-gradient(circle, var(--blob) 0%, transparent 68%);
+  animation: fd-blob 22s ease-in-out infinite alternate;
+  animation-play-state: paused;
+}
+.fd-show[data-moving="true"] .fd-blob {
+  animation-play-state: running;
+}
+@keyframes fd-blob {
+  to {
+    transform: translate3d(48px, -36px, 0) scale(1.15);
+  }
+}
+.fd-word {
+  display: inline-block;
+  max-width: 100%;
+  animation: fd-fade-up 0.45s ease-out both;
+}
+.fd-arabic {
+  animation: fd-fade-up 0.7s ease-out both;
+}
+.fd-show[data-seen="false"] :is(.fd-word, .fd-arabic) {
+  animation-play-state: paused;
+}
+.fd-leave {
+  animation: fd-leave 0.6s ease-in both;
+}
+@keyframes fd-leave {
+  to {
+    opacity: 0;
+  }
+}
+.fd-progress {
+  transform-origin: left center;
+  animation-name: fd-grow-x;
+  animation-timing-function: linear;
+  animation-fill-mode: both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .fd-blob,
+  .fd-word {
+    animation: none;
+  }
+  /* a plain cross-fade, nothing moves */
+  .fd-arabic {
+    animation: none;
+  }
+  .fd-show blockquote,
+  .fd-show .fd-arabic {
+    animation: fd-soft-in 0.4s ease-out both;
+  }
+}
+@keyframes fd-soft-in {
+  from {
+    opacity: 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .fd-orb,
   .fd-reveal {
