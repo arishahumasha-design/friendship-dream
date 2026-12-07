@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { logout } from "@/app/actions/auth";
-import { getCurrentProfile, isAdminRole } from "@/lib/auth";
+import { getCurrentProfile, getUserId, isAdminRole } from "@/lib/auth";
 import { countPinnedNotices } from "@/lib/content";
 import { getI18n } from "@/lib/i18n/server";
 import { createClient } from "@/lib/supabase/server";
@@ -11,9 +11,15 @@ import { ThemeToggle } from "./ThemeToggle";
 import { ButtonLink } from "./ui";
 
 export async function SiteHeader() {
-  const [{ t }, profile] = await Promise.all([getI18n(), getCurrentProfile()]);
+  const userId = await getUserId();
+  // The pinned-notice count (RLS-limited) is fetched alongside the profile and only shown to active members.
+  const [{ t }, profile, pinnedCount] = await Promise.all([
+    getI18n(),
+    getCurrentProfile(),
+    userId ? createClient().then(countPinnedNotices) : Promise.resolve(0),
+  ]);
   const active = profile?.status === "active";
-  const pinned = profile && active ? await countPinnedNotices(await createClient()) : 0;
+  const pinned = profile && active ? pinnedCount : 0;
 
   return (
     <header className="sticky top-0 z-30 border-b border-border bg-bg/70 backdrop-blur-xl">

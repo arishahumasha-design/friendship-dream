@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { CountUp } from "@/components/CountUp";
 import { MemberRing } from "@/components/MemberRing";
 import { Alert, Card } from "@/components/ui";
 import { fromCents, sumCents } from "@/lib/money";
@@ -15,22 +16,27 @@ export const metadata: Metadata = { title: "Home" };
 
 /** Member home: the fund numbers, this month's collection and a ring of member photos. */
 export default async function HomePage() {
-  const [{ t, lang }, profile] = await Promise.all([getI18n(), requireActiveMember()]);
   const supabase = await createClient();
-  const isAdmin = isAdminRole(profile.role);
-
-  // Everything below comes from the RPCs / RLS with the member's own session.
   const monthStart = currentMonthDhaka();
-  const [fund, totals, ledger, settings, categories, monthExpenses, investmentRows] = await Promise.all([
-    loadFundSummary(supabase),
-    loadMemberTotals(supabase),
-    loadLedger(supabase),
-    loadSettings(supabase),
-    loadCategories(supabase),
-    // this month's approved expenses (reversals are negative rows, so the sums are net)
-    supabase.from("expenses").select("amount, category_id").eq("status", "approved").gte("spent_on", monthStart),
-    supabase.from("investments").select("status"),
+
+  // The page guard (active member) runs at the same time as the data queries instead of before them.
+  // The queries use the member's own session, so RLS decides what comes back either way,
+  // and nothing is shown unless the guard passes (it redirects otherwise).
+  const [{ t, lang }, profile, [fund, totals, ledger, settings, categories, monthExpenses, investmentRows]] = await Promise.all([
+    getI18n(),
+    requireActiveMember(),
+    Promise.all([
+      loadFundSummary(supabase),
+      loadMemberTotals(supabase),
+      loadLedger(supabase),
+      loadSettings(supabase),
+      loadCategories(supabase),
+      // this month's approved expenses (reversals are negative rows, so the sums are net)
+      supabase.from("expenses").select("amount, category_id").eq("status", "approved").gte("spent_on", monthStart),
+      supabase.from("investments").select("status"),
+    ]),
   ]);
+  const isAdmin = isAdminRole(profile.role);
 
   // Expenses by category: the stored amounts added up in whole cents (display only).
   const catName = new Map(categories.map((c) => [c.id, c.name]));
@@ -141,7 +147,7 @@ export default async function HomePage() {
           {totals ? (
             <MemberRing
               members={ringMembers}
-              centerValue={String(fund?.memberCount ?? ringMembers.length)}
+              centerValue={fund?.memberCount ?? ringMembers.length}
               centerLabel={t.home.ringMembers}
             />
           ) : (
@@ -164,7 +170,7 @@ export default async function HomePage() {
                 <div>
                   <p className="text-sm text-muted">{t.home.paidCountLabel}</p>
                   <p className="mt-0.5 text-2xl font-bold">
-                    {paidCount}
+                    <CountUp value={paidCount} />
                     <span className="text-base font-medium text-muted"> / {active.length}</span>
                   </p>
                 </div>
@@ -238,7 +244,7 @@ export default async function HomePage() {
             <dl className="grid grid-cols-2 gap-3 text-sm">
               <div className="rounded-2xl border border-border bg-surface-strong/60 p-3">
                 <dt className="text-xs text-muted">{t.money.heldInvestments}</dt>
-                <dd className="mt-0.5 text-lg font-bold">{heldCount}</dd>
+                <dd className="mt-0.5 text-lg font-bold"><CountUp value={heldCount} /></dd>
               </div>
               <div className="rounded-2xl border border-border bg-surface-strong/60 p-3">
                 <dt className="text-xs text-muted">{t.money.heldCost}</dt>
@@ -246,7 +252,7 @@ export default async function HomePage() {
               </div>
               <div className="rounded-2xl border border-border bg-surface-strong/60 p-3">
                 <dt className="text-xs text-muted">{t.money.soldInvestments}</dt>
-                <dd className="mt-0.5 text-lg font-bold">{soldCount}</dd>
+                <dd className="mt-0.5 text-lg font-bold"><CountUp value={soldCount} /></dd>
               </div>
               <div className="rounded-2xl border border-border bg-surface-strong/60 p-3">
                 <dt className="text-xs text-muted">{t.money.realizedProfit}</dt>
@@ -266,13 +272,13 @@ export default async function HomePage() {
       <div>
         <h2 className="mb-3 text-lg font-bold">{t.home.quickLinks}</h2>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <Link href="/deposits" className="group block">
+          <Link href="/deposits" className="fd-press group block">
             <Card className="h-full p-5 transition group-hover:border-accent sm:p-5">
               <p className="font-bold">{t.home.depositsCardTitle}</p>
               <p className="mt-1 text-sm text-muted">{t.home.depositsCardBody}</p>
             </Card>
           </Link>
-          <Link href="/profile" className="group block">
+          <Link href="/profile" className="fd-press group block">
             <Card className="h-full p-5 transition group-hover:border-accent sm:p-5">
               <p className="font-bold">{t.home.profileCardTitle}</p>
               <p className="mt-1 text-sm text-muted">{t.home.profileCardBody}</p>
@@ -280,25 +286,25 @@ export default async function HomePage() {
           </Link>
           {isAdmin && (
             <>
-              <Link href="/admin/members" className="group block">
+              <Link href="/admin/members" className="fd-press group block">
                 <Card className="h-full p-5 transition group-hover:border-accent sm:p-5">
                   <p className="font-bold">{t.admin.membersCardTitle}</p>
                   <p className="mt-1 text-sm text-muted">{t.admin.membersCardBody}</p>
                 </Card>
               </Link>
-              <Link href="/admin/deposits" className="group block">
+              <Link href="/admin/deposits" className="fd-press group block">
                 <Card className="h-full p-5 transition group-hover:border-accent sm:p-5">
                   <p className="font-bold">{t.admin.depositsCardTitle}</p>
                   <p className="mt-1 text-sm text-muted">{t.admin.depositsCardBody}</p>
                 </Card>
               </Link>
-              <Link href="/admin/expenses" className="group block">
+              <Link href="/admin/expenses" className="fd-press group block">
                 <Card className="h-full p-5 transition group-hover:border-accent sm:p-5">
                   <p className="font-bold">{t.admin.expensesCardTitle}</p>
                   <p className="mt-1 text-sm text-muted">{t.admin.expensesCardBody}</p>
                 </Card>
               </Link>
-              <Link href="/admin/investments" className="group block">
+              <Link href="/admin/investments" className="fd-press group block">
                 <Card className="h-full p-5 transition group-hover:border-accent sm:p-5">
                   <p className="font-bold">{t.admin.investmentsCardTitle}</p>
                   <p className="mt-1 text-sm text-muted">{t.admin.investmentsCardBody}</p>

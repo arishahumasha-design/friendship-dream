@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { CountUp } from "@/components/CountUp";
 import { Avatar } from "@/components/MemberBits";
 import { Alert, Card, Chip } from "@/components/ui";
 import { isAdminRole, requireActiveMember } from "@/lib/auth";
@@ -13,9 +14,14 @@ export const metadata: Metadata = { title: "Members" };
 
 /** Directory of active members. member_totals() already hides others when the setting is off. */
 export default async function MembersPage() {
-  const [{ t, lang }, me] = await Promise.all([getI18n(), requireActiveMember()]);
   const supabase = await createClient();
-  const [totals, settings] = await Promise.all([loadMemberTotals(supabase), loadSettings(supabase)]);
+  // Guard and data in parallel; RLS limits the data, and the guard redirects before anything renders.
+  const [{ t, lang }, me, totals, settings] = await Promise.all([
+    getI18n(),
+    requireActiveMember(),
+    loadMemberTotals(supabase),
+    loadSettings(supabase),
+  ]);
 
   const members = (totals ?? []).filter((m) => m.status === "active");
   const avatars = await signAvatars(supabase, members);
@@ -34,10 +40,10 @@ export default async function MembersPage() {
           <Card className="text-center text-sm text-muted">{t.directory.empty}</Card>
         )}
 
-        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="fd-stagger grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {members.map((m) => (
             <li key={m.id}>
-              <Link href={`/members/${m.id}`} className="group block h-full">
+              <Link href={`/members/${m.id}`} className="fd-press group block h-full">
                 <Card className="h-full space-y-4 p-5 transition group-hover:border-accent sm:p-5">
                   <div className="flex items-center gap-3">
                     <Avatar url={avatars.get(m.id)} name={m.name} size={56} />
@@ -58,7 +64,7 @@ export default async function MembersPage() {
                     </div>
                     <div>
                       <dt className="text-xs text-muted">{t.directory.shares}</dt>
-                      <dd className="mt-0.5 font-bold">{m.shares}</dd>
+                      <dd className="mt-0.5 font-bold"><CountUp value={m.shares} /></dd>
                     </div>
                   </dl>
                   <p className="text-xs text-muted">

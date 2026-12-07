@@ -14,14 +14,24 @@ export type CurrentProfile = {
 };
 
 /**
+ * The logged-in user's id from the verified session (JWT), or null.
+ * Cached per request, so pages can start their own queries with it while
+ * the role/status check below is still running.
+ */
+export const getUserId = cache(async (): Promise<string | null> => {
+  const supabase = await createClient();
+  const { data: claimsData } = await supabase.auth.getClaims();
+  return (claimsData?.claims?.sub as string | undefined) ?? null;
+});
+
+/**
  * The logged-in user's own profile, or null when not logged in.
  * RLS only lets a member read their own row, so this is safe.
  */
 export const getCurrentProfile = cache(async (): Promise<CurrentProfile | null> => {
-  const supabase = await createClient();
-  const { data: claimsData } = await supabase.auth.getClaims();
-  const userId = claimsData?.claims?.sub;
+  const userId = await getUserId();
   if (!userId) return null;
+  const supabase = await createClient();
 
   const { data } = await supabase
     .from("profiles")

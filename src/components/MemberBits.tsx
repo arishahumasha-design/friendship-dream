@@ -17,8 +17,11 @@ export function Avatar({ url, name, size = 48, zoom = false }: { url?: string | 
       alt=""
       width={size}
       height={size}
+      loading="lazy"
+      decoding="async"
       style={{ width: size, height: size }}
-      className="shrink-0 rounded-full object-cover ring-2 ring-border"
+      // passport photos are taller than wide: keep the face, not the chest, in the circle
+      className="shrink-0 rounded-full object-cover object-[center_30%] ring-2 ring-border"
     />
   ) : (
     <span

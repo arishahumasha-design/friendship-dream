@@ -74,7 +74,7 @@ export function FileThumb({
       >
         {thumb ? (
           // eslint-disable-next-line @next/next/no-img-element -- private signed URL, must not go through the image optimizer
-          <img src={thumb} alt={label} className="size-full bg-white object-contain" />
+          <img src={thumb} alt={label} width={320} height={240} loading="lazy" decoding="async" className="size-full bg-white object-contain" />
         ) : isPdf ? (
           <span className="flex flex-col items-center gap-1 text-sm font-semibold text-accent">
             <PdfIcon />

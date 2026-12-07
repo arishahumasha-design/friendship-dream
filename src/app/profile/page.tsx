@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { ChangePasswordForm } from "@/components/ChangePasswordForm";
 import { ProfileForm } from "@/components/ProfileForm";
 import { Chip } from "@/components/ui";
-import { requireActiveMember } from "@/lib/auth";
+import { getUserId, requireActiveMember } from "@/lib/auth";
 import { getI18n } from "@/lib/i18n/server";
 import { loadMemberRecord } from "@/lib/members";
 import { createClient } from "@/lib/supabase/server";
@@ -12,8 +12,14 @@ export const metadata: Metadata = { title: "My profile" };
 
 /** Active members view and update their own details and documents. */
 export default async function ProfilePage() {
-  const [{ t }, me] = await Promise.all([getI18n(), requireActiveMember()]);
-  const record = await loadMemberRecord(await createClient(), me.id);
+  const [userId, supabase] = await Promise.all([getUserId(), createClient()]);
+  if (!userId) redirect("/login");
+  // Guard and own-record load in parallel; the record is read with the member's session (RLS: own row only).
+  const [{ t }, , record] = await Promise.all([
+    getI18n(),
+    requireActiveMember(),
+    loadMemberRecord(supabase, userId),
+  ]);
   if (!record) redirect("/home");
   const p = record.profile;
 

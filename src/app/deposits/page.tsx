@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { DepositForm, type DepositPrefill } from "@/components/DepositForm";
 import { Pager } from "@/components/Pager";
 import { depositTone } from "@/components/MemberBits";
 import { ReceiptButton } from "@/components/ReceiptButton";
 import { Alert, Card, Chip, ButtonLink } from "@/components/ui";
-import { requireActiveMember } from "@/lib/auth";
+import { getUserId, requireActiveMember } from "@/lib/auth";
 import { DEPOSIT_COLUMNS, mapDeposit, type RawDeposit } from "@/lib/deposits";
 import { formatDateTime, formatMonth, formatTaka } from "@/lib/format";
 import { getI18n } from "@/lib/i18n/server";
@@ -19,24 +20,27 @@ const PAGE_SIZE = 100;
 
 /** Active members submit deposits and see their own history. */
 export default async function DepositsPage({ searchParams }: PageProps<"/deposits">) {
-  const [{ t, lang }, me] = await Promise.all([getI18n(), requireActiveMember()]);
-  const sp = await searchParams;
-  const supabase = await createClient();
+  const [sp, userId, supabase] = await Promise.all([searchParams, getUserId(), createClient()]);
+  if (!userId) redirect("/login");
 
   const page = Math.max(1, Math.floor(Number(typeof sp.page === "string" ? sp.page : 1)) || 1);
   const againId = typeof sp.again === "string" && UUID_RE.test(sp.again) ? sp.again : null;
-  const [settings, { data, count }, again] = await Promise.all([
+  // The guard runs alongside the queries. The queries are limited to the verified user id and RLS;
+  // the guard still redirects pending / suspended members before anything renders.
+  const [{ t, lang }, me, settings, { data, count }, again] = await Promise.all([
+    getI18n(),
+    requireActiveMember(),
     loadSettings(supabase),
     supabase
       .from("deposits")
       .select(DEPOSIT_COLUMNS, { count: "exact" })
-      .eq("member_id", me.id)
+      .eq("member_id", userId)
       .order("period_month", { ascending: false })
       .order("kind")
       .order("submitted_at", { ascending: false })
       .range((page - 1) * PAGE_SIZE, page * PAGE_SIZE - 1),
     againId
-      ? supabase.from("deposits").select(DEPOSIT_COLUMNS).eq("id", againId).eq("member_id", me.id).maybeSingle()
+      ? supabase.from("deposits").select(DEPOSIT_COLUMNS).eq("id", againId).eq("member_id", userId).maybeSingle()
       : Promise.resolve({ data: null }),
   ]);
   const deposits = ((data ?? []) as RawDeposit[]).map(mapDeposit);

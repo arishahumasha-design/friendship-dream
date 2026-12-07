@@ -10,7 +10,7 @@ export function Card({ className, ...props }: ComponentProps<"div">) {
   return (
     <div
       className={cn(
-        "rounded-3xl border border-border bg-surface p-6 shadow-[0_10px_40px_-12px_rgb(16_32_26/0.18)] backdrop-blur-xl sm:p-8",
+        "fd-fade-in rounded-3xl border border-border bg-surface p-6 shadow-[0_10px_40px_-12px_rgb(16_32_26/0.18)] backdrop-blur-xl sm:p-8",
         className,
       )}
       {...props}
@@ -28,7 +28,7 @@ const variants: Record<Variant, string> = {
 };
 
 const buttonBase =
-  "inline-flex h-11 items-center justify-center gap-2 whitespace-nowrap rounded-full px-5 text-sm font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-60";
+  "fd-press inline-flex h-11 items-center justify-center gap-2 whitespace-nowrap rounded-full px-5 text-sm font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-60";
 
 export function Button({
   variant = "primary",

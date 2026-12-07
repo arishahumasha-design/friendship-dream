@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { CountUp } from "./CountUp";
 
 export type RingMember = { id: string; name: string; photoUrl: string | null };
 
@@ -13,14 +14,16 @@ export function MemberRing({
   centerLabel,
 }: {
   members: RingMember[];
-  centerValue: string;
+  centerValue: number;
   centerLabel: string;
 }) {
   const shown = members.slice(0, 24);
   return (
     <div className="fd-ring" style={{ ["--n" as string]: Math.max(shown.length, 1) }}>
       <div className="fd-ring-center">
-        <p className="text-4xl font-bold leading-none tracking-tight text-accent">{centerValue}</p>
+        <p className="text-4xl font-bold leading-none tracking-tight text-accent">
+          <CountUp value={centerValue} />
+        </p>
         <p className="mt-1 text-xs font-medium text-muted">{centerLabel}</p>
       </div>
       <ul className="fd-ring-orbit">
@@ -37,8 +40,11 @@ export function MemberRing({
                 <img
                   src={m.photoUrl}
                   alt=""
-                  loading="eager"
-                  className="size-full rounded-full bg-surface-strong object-cover ring-2 ring-border"
+                  width={56}
+                  height={56}
+                  loading="lazy"
+                  decoding="async"
+                  className="size-full rounded-full bg-surface-strong object-cover object-[center_30%] ring-2 ring-border"
                 />
               ) : (
                 <span

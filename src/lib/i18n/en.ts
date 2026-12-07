@@ -251,6 +251,16 @@ export const en = {
     nominee_photo: "Nominee's photo",
     nominee_nid: "Nominee's NID",
   },
+  crop: {
+    title: "Adjust",
+    hint: "Drag to move, pinch or use the slider to zoom. Only the part inside the frame is saved.",
+    zoom: "Zoom",
+    zoomIn: "Zoom in",
+    zoomOut: "Zoom out",
+    confirm: "Use this",
+    cancel: "Cancel",
+    processing: "Saving…",
+  },
   deposits: {
     title: "My deposits",
     subtitle: "Submit your monthly deposit. An admin will check and approve it.",

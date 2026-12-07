@@ -12,8 +12,9 @@ import {
   type Nominee,
 } from "@/lib/members";
 import { createClient } from "@/lib/supabase/client";
-import { acceptFor, prepareFile } from "@/lib/upload";
+import { acceptFor, CROP_SPECS, cropAndCompress, needsCrop, prepareFile, type CropArea, type PreparedFile, type UploadError } from "@/lib/upload";
 import { FileThumb } from "./FileThumb";
+import { ImageCropper } from "./ImageCropper";
 import { useI18n } from "./I18nProvider";
 import { Alert, Button, Card, Chip, Field, TextArea } from "./ui";
 
@@ -72,6 +73,8 @@ export function ProfileForm({ record, mode }: { record: MemberRecord; mode: "com
   const [saving, setSaving] = useState(false);
   const [result, setResult] = useState<{ ok: true } | { ok: false; error: ErrorKey } | null>(null);
   const [slots, setSlots] = useState<Partial<Record<FileSlot, SlotState>>>({});
+  /** A picked photo waiting on the crop screen. */
+  const [cropping, setCropping] = useState<{ slot: FileSlot; file: File; busy?: boolean } | null>(null);
 
   const setP = (k: keyof Personal) => (e: { target: { value: string } }) =>
     setPersonal((s) => ({ ...s, [k]: e.target.value }));
@@ -143,8 +146,30 @@ export function ProfileForm({ record, mode }: { record: MemberRecord; mode: "com
     input.value = "";
     if (!picked) return;
 
+    // Photos and ID cards: crop first, then compress. PDFs and the other slots upload as before.
+    if (needsCrop(slot, picked)) {
+      setSlots((s) => ({ ...s, [slot]: { ...s[slot], error: undefined, done: false } }));
+      setCropping({ slot, file: picked });
+      return;
+    }
     setSlots((s) => ({ ...s, [slot]: { ...s[slot], busy: true, error: undefined, done: false } }));
-    const prepared = await prepareFile(slot, picked);
+    await finishUpload(slot, await prepareFile(slot, picked));
+  }
+
+  async function onCropped(area: CropArea) {
+    if (!cropping) return;
+    const { slot, file } = cropping;
+    setCropping({ ...cropping, busy: true });
+    setSlots((s) => ({ ...s, [slot]: { ...s[slot], busy: true, error: undefined, done: false } }));
+    const prepared = await cropAndCompress(slot, file, area);
+    setCropping(null);
+    await finishUpload(slot, prepared);
+  }
+
+  async function finishUpload(
+    slot: FileSlot,
+    prepared: { ok: true; file: PreparedFile } | { ok: false; error: UploadError },
+  ) {
     if (!prepared.ok) {
       setSlots((s) => ({ ...s, [slot]: { ...s[slot], busy: false, error: prepared.error } }));
       return;
@@ -211,7 +236,7 @@ export function ProfileForm({ record, mode }: { record: MemberRecord; mode: "com
         <label
           htmlFor={inputId}
           aria-disabled={state.busy}
-          className="flex h-10 cursor-pointer items-center justify-center rounded-full border border-border bg-surface px-4 text-sm font-semibold transition hover:bg-accent-soft aria-disabled:pointer-events-none aria-disabled:opacity-60"
+          className="fd-press flex h-10 cursor-pointer items-center justify-center rounded-full border border-border bg-surface px-4 text-sm font-semibold transition hover:bg-accent-soft aria-disabled:pointer-events-none aria-disabled:opacity-60"
         >
           {state.busy ? t.profile.uploading : has ? t.profile.replace : t.profile.upload}
         </label>
@@ -299,6 +324,18 @@ export function ProfileForm({ record, mode }: { record: MemberRecord; mode: "com
         <h3 className="pt-2 text-base font-bold">{t.profile.nomineeFilesTitle}</h3>
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">{NOMINEE_SLOTS.map(renderSlot)}</div>
       </Card>
+
+      {cropping && (
+        <ImageCropper
+          key={`${cropping.slot}-${cropping.file.name}-${cropping.file.lastModified}`}
+          file={cropping.file}
+          aspect={CROP_SPECS[cropping.slot]!.aspect}
+          label={t.files[cropping.slot]}
+          busy={cropping.busy}
+          onConfirm={onCropped}
+          onCancel={() => setCropping(null)}
+        />
+      )}
     </div>
   );
 }

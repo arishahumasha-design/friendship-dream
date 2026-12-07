@@ -1,17 +1,17 @@
 import type { Metadata } from "next";
-import { Hind_Siliguri, Inter } from "next/font/google";
+import { Hind_Siliguri } from "next/font/google";
 import { I18nProvider } from "@/components/I18nProvider";
 import { SiteHeader } from "@/components/SiteHeader";
 import { getDictionary, getLang } from "@/lib/i18n/server";
 import { themeInitScript } from "@/lib/theme";
 import "./globals.css";
 
-const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
-
+// One font for both languages: Hind Siliguri has Bengali and Latin letters.
 const hind = Hind_Siliguri({
   variable: "--font-hind",
   subsets: ["bengali", "latin"],
-  weight: ["400", "500", "600", "700"],
+  weight: ["400", "500", "600"],
+  display: "swap",
 });
 
 export const metadata: Metadata = {
@@ -26,7 +26,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang={lang}
-      className={`${inter.variable} ${hind.variable} h-full antialiased`}
+      className={`${hind.variable} h-full antialiased`}
       suppressHydrationWarning
     >
       <head>

@@ -144,8 +144,10 @@ export function ZoomableAvatar({ url, name, size }: { url: string; name: string;
           alt=""
           width={size}
           height={size}
+          loading="lazy"
+          decoding="async"
           style={{ width: size, height: size }}
-          className="rounded-full object-cover ring-2 ring-border transition hover:ring-accent"
+          className="rounded-full object-cover object-[center_30%] ring-2 ring-border transition hover:ring-accent"
         />
       </button>
       {open && <ImageViewer url={url} label={name} onClose={() => setOpen(false)} />}
