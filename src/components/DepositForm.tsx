@@ -186,7 +186,7 @@ export function DepositForm({
           </div>
           <label
             htmlFor="receipt"
-            className="flex h-11 cursor-pointer items-center justify-center rounded-full border border-border bg-surface px-4 text-sm font-semibold transition hover:bg-accent-soft"
+            className="flex h-11 cursor-pointer items-center justify-center rounded-[14px] border border-border bg-surface px-4 text-sm font-semibold transition hover:bg-accent-soft"
           >
             {file ? t.deposits.changeFile : t.deposits.chooseFile}
           </label>

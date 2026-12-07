@@ -14,7 +14,7 @@ export default function DepositsLoading() {
             <Bone key={i} className="h-11 rounded-2xl" />
           ))}
         </div>
-        <Bone className="h-11 w-40 rounded-full" />
+        <Bone className="h-11 w-40 rounded-[14px]" />
       </SkeletonCard>
       <SkeletonCard className="space-y-4 p-4 sm:p-6">
         <Bone className="h-6 w-40" />

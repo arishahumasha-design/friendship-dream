@@ -149,6 +149,14 @@ export const bn: Dictionary = {
     profileCardBody: "আপনার ব্যক্তিগত তথ্য, নমিনি ও ডকুমেন্ট।",
     depositsCardTitle: "আমার জমা",
     depositsCardBody: "মাসিক জমা দিন ও আপনার ইতিহাস দেখুন।",
+    paidWord: "জন দিয়েছেন",
+    leftWord: "জন বাকি",
+    depositButton: "জমা দিন",
+    myTotalDeposit: "আমার মোট জমা",
+    monthExpenses: "এ মাসের খরচ",
+    legendPaid: "এ মাসে দিয়েছেন",
+    legendUnpaid: "এখনো দেননি",
+    adminLinks: "অ্যাডমিন",
   },
   admin: {
     title: "অ্যাডমিন প্যানেল",
@@ -187,6 +195,8 @@ export const bn: Dictionary = {
     members: "সদস্য",
     deposits: "জমা",
     settings: "সেটিংস",
+    profileShort: "প্রোফাইল",
+    mainMenu: "মূল মেনু",
   },
   profile: {
     completeTitle: "প্রোফাইল পূরণ করুন",

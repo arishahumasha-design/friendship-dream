@@ -147,6 +147,14 @@ export const en = {
     profileCardBody: "Your personal information, nominee and documents.",
     depositsCardTitle: "My deposits",
     depositsCardBody: "Submit your monthly deposit and see your history.",
+    paidWord: "paid",
+    leftWord: "left",
+    depositButton: "Deposit",
+    myTotalDeposit: "My total deposit",
+    monthExpenses: "This month's expenses",
+    legendPaid: "Paid this month",
+    legendUnpaid: "Not yet",
+    adminLinks: "Admin",
   },
   admin: {
     title: "Admin panel",
@@ -185,6 +193,8 @@ export const en = {
     members: "Members",
     deposits: "Deposits",
     settings: "Settings",
+    profileShort: "Profile",
+    mainMenu: "Main menu",
   },
   profile: {
     completeTitle: "Complete your profile",

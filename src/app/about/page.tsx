@@ -27,7 +27,7 @@ export default async function AboutPage() {
           <p className="mt-1 text-sm text-muted">{t.common.tagline}</p>
         </div>
         <p className="whitespace-pre-line text-lg leading-relaxed text-pretty">{description}</p>
-        <div className="mx-auto inline-flex flex-col items-center rounded-2xl border border-border bg-surface-strong/60 px-6 py-3">
+        <div className="mx-auto inline-flex flex-col items-center rounded-2xl border border-border bg-inactive px-6 py-3">
           <span className="text-xs text-muted">{t.content.projectStart}</span>
           <span className="text-lg font-bold">{start}</span>
         </div>

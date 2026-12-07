@@ -236,7 +236,7 @@ export function ProfileForm({ record, mode }: { record: MemberRecord; mode: "com
         <label
           htmlFor={inputId}
           aria-disabled={state.busy}
-          className="fd-press flex h-10 cursor-pointer items-center justify-center rounded-full border border-border bg-surface px-4 text-sm font-semibold transition hover:bg-accent-soft aria-disabled:pointer-events-none aria-disabled:opacity-60"
+          className="fd-press flex h-10 cursor-pointer items-center justify-center rounded-[14px] border border-border bg-surface px-4 text-sm font-semibold transition hover:bg-accent-soft aria-disabled:pointer-events-none aria-disabled:opacity-60"
         >
           {state.busy ? t.profile.uploading : has ? t.profile.replace : t.profile.upload}
         </label>

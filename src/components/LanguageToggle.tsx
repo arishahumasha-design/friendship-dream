@@ -24,7 +24,7 @@ export function LanguageToggle() {
       disabled={pending}
       aria-label={t.common.language}
       lang={next}
-      className="inline-flex h-10 items-center rounded-full border border-border bg-surface px-3 text-sm font-medium text-fg backdrop-blur transition hover:bg-accent-soft disabled:opacity-60"
+      className="inline-flex h-10 items-center rounded-[14px] border border-border bg-surface px-3 text-sm font-medium text-fg backdrop-blur transition hover:bg-accent-soft disabled:opacity-60"
     >
       {next === "bn" ? t.common.switchToBn : t.common.switchToEn}
     </button>

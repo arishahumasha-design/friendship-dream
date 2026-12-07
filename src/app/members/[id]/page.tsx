@@ -169,11 +169,11 @@ export default async function MemberDetailPage({ params }: PageProps<"/members/[
         </div>
 
         <dl className="grid grid-cols-2 gap-4">
-          <div className="rounded-2xl border border-border bg-surface-strong/60 p-4">
+          <div className="rounded-2xl border border-border bg-inactive p-4">
             <dt className="text-sm text-muted">{t.directory.capital}</dt>
             <dd className="mt-1 truncate text-2xl font-bold">{formatTaka(member.capital)}</dd>
           </div>
-          <div className="rounded-2xl border border-border bg-surface-strong/60 p-4">
+          <div className="rounded-2xl border border-border bg-inactive p-4">
             <dt className="text-sm text-muted">{t.directory.shares}</dt>
             <dd className="mt-1 text-2xl font-bold">{member.shares}</dd>
           </div>

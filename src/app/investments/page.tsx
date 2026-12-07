@@ -125,7 +125,7 @@ export default async function InvestmentsPage() {
                             </>
                           )}
                         </dl>
-                        <div className="rounded-2xl border border-border bg-surface-strong/60 px-4 py-3 text-sm">
+                        <div className="rounded-2xl border border-border bg-inactive px-4 py-3 text-sm">
                           {yours ? (
                             <>
                               <p>

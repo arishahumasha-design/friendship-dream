@@ -283,7 +283,7 @@ export function ImageCropper({
               value={shown.zoom}
               disabled={busy || !ready}
               onChange={(e) => zoomTo(Number(e.target.value))}
-              className="h-2 w-full cursor-pointer accent-[var(--fd-accent-dark)]"
+              className="h-2 w-full cursor-pointer accent-[#d4af5a]"
             />
           </label>
           <RoundButton label={t.crop.zoomIn} onClick={() => zoomTo(shown.zoom + 0.25)} disabled={busy || shown.zoom >= MAX_ZOOM}>
@@ -295,7 +295,7 @@ export function ImageCropper({
             type="button"
             onClick={onCancel}
             disabled={busy}
-            className="fd-press h-12 flex-1 rounded-full bg-white/15 text-sm font-semibold hover:bg-white/25 disabled:opacity-60"
+            className="fd-press h-12 flex-1 rounded-2xl bg-white/15 text-sm font-semibold hover:bg-white/25 disabled:opacity-60"
           >
             {t.crop.cancel}
           </button>
@@ -303,7 +303,7 @@ export function ImageCropper({
             type="button"
             onClick={confirm}
             disabled={busy || !ready}
-            className="fd-press h-12 flex-1 rounded-full bg-[var(--fd-accent-dark)] text-sm font-semibold text-[var(--fd-ink)] hover:brightness-110 disabled:opacity-60"
+            className="fd-press h-12 flex-1 rounded-2xl bg-[#d4af5a] text-sm font-semibold text-[#1a1405] hover:brightness-110 disabled:opacity-60"
           >
             {busy ? t.crop.processing : t.crop.confirm}
           </button>

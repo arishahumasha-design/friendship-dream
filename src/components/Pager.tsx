@@ -13,7 +13,7 @@ export async function Pager({
 }) {
   if (totalPages <= 1) return null;
   const { t } = await getI18n();
-  const link = "inline-flex h-10 items-center rounded-full border border-border bg-surface px-4 text-sm font-semibold hover:bg-accent-soft";
+  const link = "inline-flex h-10 items-center rounded-[14px] border border-border bg-surface px-4 text-sm font-semibold hover:bg-accent-soft";
   return (
     <nav aria-label={t.common.pages} className="flex flex-wrap items-center justify-between gap-3 pt-2">
       {page > 1 ? (

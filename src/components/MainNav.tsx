@@ -6,9 +6,12 @@ import { useI18n } from "./I18nProvider";
 import { cn } from "./ui";
 
 /**
- * Main menu for logged-in ACTIVE members. A scrollable strip under the header, so it works
- * on phones too. The current section is highlighted.
+ * Main menu for logged-in ACTIVE members: a scrollable strip under the header. The current section is gold.
+ * On phones the five main sections live in the bottom tab bar (MobileTabBar), so this strip only
+ * shows the rest there (investments, policies, about, admin); from md up it shows everything.
  */
+const IN_TAB_BAR = ["/home", "/members", "/deposits", "/notices", "/profile"];
+
 export function MainNav({ isAdmin, pinnedNotices = 0 }: { isAdmin: boolean; pinnedNotices?: number }) {
   const { t } = useI18n();
   const pathname = usePathname();
@@ -31,13 +34,13 @@ export function MainNav({ isAdmin, pinnedNotices = 0 }: { isAdmin: boolean; pinn
         {items.map((item) => {
           const current = pathname === item.href || pathname.startsWith(item.href + "/");
           return (
-            <li key={item.href} className="shrink-0">
+            <li key={item.href} className={cn("shrink-0", IN_TAB_BAR.includes(item.href) && "hidden md:block")}>
               <Link
                 href={item.href}
                 aria-current={current ? "page" : undefined}
                 className={cn(
-                  "inline-flex h-9 items-center rounded-full px-3.5 text-sm font-medium transition",
-                  current ? "bg-accent text-accent-fg" : "text-fg hover:bg-accent-soft",
+                  "inline-flex h-9 items-center rounded-xl px-3.5 text-sm font-medium transition",
+                  current ? "bg-gold text-gold-fg" : "text-fg hover:bg-accent-soft",
                 )}
               >
                 {item.label}
@@ -45,7 +48,7 @@ export function MainNav({ isAdmin, pinnedNotices = 0 }: { isAdmin: boolean; pinn
                   <span
                     role="img"
                     aria-label={t.nav.pinnedBadge.replace("{n}", String(pinnedNotices))}
-                    className="ms-1.5 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-gold px-1.5 text-xs font-bold leading-none text-black"
+                    className="ms-1.5 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-gold px-1.5 text-xs font-bold leading-none text-gold-fg"
                   >
                     {pinnedNotices > 99 ? "99+" : pinnedNotices}
                   </span>

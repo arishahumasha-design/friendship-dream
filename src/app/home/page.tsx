@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CountUp } from "@/components/CountUp";
-import { MemberRing } from "@/components/MemberRing";
-import { Alert, Card } from "@/components/ui";
+import { Avatar } from "@/components/MemberBits";
+import { Alert, ButtonLink, Card, cn } from "@/components/ui";
 import { fromCents, sumCents } from "@/lib/money";
 import { loadCategories } from "@/lib/moneyData";
 import { isAdminRole, requireActiveMember } from "@/lib/auth";
@@ -55,7 +55,6 @@ export default async function HomePage() {
 
   const active = (totals ?? []).filter((m) => m.status === "active");
   const avatars = await signAvatars(supabase, active);
-  const ringMembers = active.map((m) => ({ id: m.id, name: m.name || "—", photoUrl: avatars.get(m.id) ?? null }));
 
   // If members may not see each other, a normal member only gets their own row from the RPCs,
   // so "how many paid" and "total collected" would be wrong: hide that card for them.
@@ -71,45 +70,45 @@ export default async function HomePage() {
   const left = daysUntil(deadline);
   const leftText = left <= 0 ? t.home.lastDay : left === 1 ? t.home.oneDayLeft : `${left} ${t.home.daysLeft}`;
 
-  const bigNumbers = fund
-    ? [
-        { label: t.home.totalFund, value: fund.totalFund, hint: null, tone: "text-fg" },
-        { label: t.home.invested, value: fund.invested, hint: t.home.investedHint, tone: "text-fg" },
-        { label: t.home.cashAvailable, value: fund.cashAvailable, hint: t.home.cashHint, tone: "text-accent" },
-      ]
-    : [];
+  // Display-only figures taken straight from the RPC rows (no new money calculation).
+  const me = (totals ?? []).find((m) => m.id === profile.id);
+  const monthExpenseTotal = fromCents(sumCents(((monthExpenses.data ?? []) as { amount: number }[]).map((e) => Number(e.amount))));
+  const unpaidCount = Math.max(0, active.length - paidCount);
+  const myName = profile.fullName || profile.email || "";
 
   return (
-    <div className="mx-auto w-full max-w-6xl space-y-6 px-4 py-8 sm:py-10">
-      <div>
-        <p className="text-sm font-medium text-accent">{t.home.greeting}</p>
-        <h1 className="mt-1 text-3xl font-bold tracking-tight">{profile.fullName || profile.email}</h1>
+    <div className="fd-stagger mx-auto w-full max-w-6xl space-y-5 px-4 py-6 sm:py-10">
+      {/* 1) Greeting */}
+      <div className="flex items-center gap-3">
+        <Avatar url={avatars.get(profile.id)} name={myName} size={48} />
+        <div className="min-w-0">
+          <p className="text-sm text-muted">{t.home.greeting}</p>
+          <h1 className="truncate text-2xl font-bold tracking-tight">{myName}</h1>
+        </div>
       </div>
 
-      {/* Fund numbers */}
-      <Card className="space-y-5">
-        <h2 className="text-lg font-bold">{t.home.fundTitle}</h2>
+      {/* 2) Total fund hero: navy in light mode, bordered card in dark mode */}
+      <section className="rounded-3xl border border-hero-border bg-hero p-5 text-hero-fg shadow-card sm:p-7">
         {fund ? (
           <>
-            <div className="grid gap-4 sm:grid-cols-3">
-              {bigNumbers.map((n) => (
-                <div key={n.label} className="min-w-0 rounded-2xl border border-border bg-surface-strong/60 p-4">
-                  <p className="text-sm font-medium text-muted">{n.label}</p>
-                  <p className={`mt-1 truncate text-2xl font-bold tracking-tight sm:text-3xl ${n.tone}`}>
-                    {formatTaka(n.value)}
-                  </p>
-                  {n.hint && <p className="mt-1 text-xs text-muted">{n.hint}</p>}
-                </div>
-              ))}
-            </div>
-            <div className="space-y-1 text-xs text-muted">
-              <p>{t.home.formulaFund}</p>
-              <p>{t.home.formulaCash}</p>
+            <p className="text-sm font-medium text-hero-muted">{t.home.totalFund}</p>
+            <p className="mt-1 truncate text-4xl font-bold tracking-tight sm:text-5xl">{formatTaka(fund.totalFund)}</p>
+            <div className="mt-5 grid grid-cols-2 gap-3">
+              <div className="min-w-0 rounded-2xl bg-hero-tile p-3.5">
+                <p className="text-xs font-medium text-hero-muted">{t.home.invested}</p>
+                <p className="mt-0.5 truncate text-lg font-bold sm:text-xl">{formatTaka(fund.invested)}</p>
+                <p className="mt-0.5 text-[11px] leading-tight text-hero-muted">{t.home.investedHint}</p>
+              </div>
+              <div className="min-w-0 rounded-2xl bg-hero-tile p-3.5">
+                <p className="text-xs font-medium text-hero-muted">{t.home.cashAvailable}</p>
+                <p className="mt-0.5 truncate text-lg font-bold text-gold sm:text-xl">{formatTaka(fund.cashAvailable)}</p>
+                <p className="mt-0.5 text-[11px] leading-tight text-hero-muted">{t.home.cashHint}</p>
+              </div>
             </div>
 
             {/* Breakdown exactly as fund_summary() returns it; the reserve is already inside the total */}
-            <details className="rounded-2xl border border-border bg-surface-strong/40 px-4 py-3 text-sm">
-              <summary className="cursor-pointer font-semibold">{t.money.fundBreakdown}</summary>
+            <details className="mt-4 text-sm">
+              <summary className="cursor-pointer font-semibold text-hero-muted hover:text-hero-fg">{t.money.fundBreakdown}</summary>
               <dl className="mt-3 grid gap-x-8 gap-y-1.5 sm:grid-cols-2">
                 {[
                   [t.money.capitalLabel, fund.capital],
@@ -119,46 +118,33 @@ export default async function HomePage() {
                   [t.money.expensesLabel, -fund.expenses],
                 ].map(([label, value]) => (
                   <div key={String(label)} className="flex justify-between gap-3">
-                    <dt className="text-muted">{label}</dt>
+                    <dt className="text-hero-muted">{label}</dt>
                     <dd className="font-medium">{formatTaka(Number(value))}</dd>
                   </div>
                 ))}
               </dl>
-              <div className="mt-4 rounded-2xl bg-fg/5 px-4 py-3">
+              <div className="mt-4 rounded-2xl bg-hero-tile px-4 py-3">
                 <p className="font-semibold">{t.money.reserveTitle}: {formatTaka(fund.reserve)}</p>
-                <p className="mt-0.5 text-xs text-muted">{t.money.reserveNote}</p>
+                <p className="mt-0.5 text-xs text-hero-muted">{t.money.reserveNote}</p>
                 <dl className="mt-2 grid gap-y-1 text-xs sm:grid-cols-3">
-                  <div><dt className="text-muted">{t.money.reserveLate}</dt><dd className="font-medium">{formatTaka(fund.reserveLateFees)}</dd></div>
-                  <div><dt className="text-muted">{t.money.reserveRounding}</dt><dd className="font-medium">{formatTaka(fund.reserveRounding)}</dd></div>
-                  <div><dt className="text-muted">{t.money.reserveOther}</dt><dd className="font-medium">{formatTaka(fund.reserveOther)}</dd></div>
+                  <div><dt className="text-hero-muted">{t.money.reserveLate}</dt><dd className="font-medium">{formatTaka(fund.reserveLateFees)}</dd></div>
+                  <div><dt className="text-hero-muted">{t.money.reserveRounding}</dt><dd className="font-medium">{formatTaka(fund.reserveRounding)}</dd></div>
+                  <div><dt className="text-hero-muted">{t.money.reserveOther}</dt><dd className="font-medium">{formatTaka(fund.reserveOther)}</dd></div>
                 </dl>
+              </div>
+              <div className="mt-3 space-y-1 text-xs text-hero-muted">
+                <p>{t.home.formulaFund}</p>
+                <p>{t.home.formulaCash}</p>
               </div>
             </details>
           </>
         ) : (
-          <Alert>{t.home.loadError}</Alert>
+          <p className="rounded-2xl bg-hero-tile px-4 py-3 text-sm">{t.home.loadError}</p>
         )}
-      </Card>
+      </section>
 
-      <div className="grid gap-6 lg:grid-cols-2">
-        {/* Rotating ring */}
-        <Card className="flex flex-col items-center gap-4 overflow-hidden">
-          <h2 className="self-start text-lg font-bold">{t.home.ringTitle}</h2>
-          {totals ? (
-            <MemberRing
-              members={ringMembers}
-              centerValue={fund?.memberCount ?? ringMembers.length}
-              centerLabel={t.home.ringMembers}
-            />
-          ) : (
-            <Alert>{t.directory.loadError}</Alert>
-          )}
-          <Link href="/members" className="text-sm font-semibold text-accent hover:underline">
-            {t.home.seeAllMembers} →
-          </Link>
-        </Card>
-
-        {/* This month's collection */}
+      <div className="grid gap-5 lg:grid-cols-2">
+        {/* 3) This month's collection */}
         <Card className="space-y-4">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <h2 className="text-lg font-bold">{t.home.collectionTitle}</h2>
@@ -166,49 +152,115 @@ export default async function HomePage() {
           </div>
           {canSeeAll && fund && totals && ledger ? (
             <>
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <p className="text-sm text-muted">{t.home.paidCountLabel}</p>
-                  <p className="mt-0.5 text-2xl font-bold">
-                    <CountUp value={paidCount} />
-                    <span className="text-base font-medium text-muted"> / {active.length}</span>
+              <div className="flex items-center gap-4">
+                <ProgressRing percent={percent} label={t.home.collectionTitle} />
+                <div className="min-w-0 flex-1 space-y-1">
+                  <p className="truncate text-2xl font-bold">{formatTaka(collected)}</p>
+                  <p className="text-xs text-muted">
+                    {t.home.targetLabel} {formatTaka(target)}
+                  </p>
+                  <p className="text-sm">
+                    <span className="font-semibold"><CountUp value={paidCount} /> {t.home.paidWord}</span>
+                    <span className="text-muted"> · {unpaidCount} {t.home.leftWord}</span>
                   </p>
                 </div>
-                <div>
-                  <p className="text-sm text-muted">{t.home.collectedLabel}</p>
-                  <p className="mt-0.5 truncate text-2xl font-bold">{formatTaka(collected)}</p>
-                </div>
               </div>
-              <div>
-                <div
-                  role="progressbar"
-                  aria-valuemin={0}
-                  aria-valuemax={100}
-                  aria-valuenow={percent}
-                  aria-label={t.home.collectionTitle}
-                  className="h-3 overflow-hidden rounded-full bg-fg/10"
-                >
-                  <div className="h-full rounded-full bg-accent transition-[width]" style={{ width: `${percent}%` }} />
-                </div>
-                <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs text-muted">
-                  <span>
-                    {percent}% · {t.home.targetLabel} {formatTaka(target)}
-                  </span>
-                </div>
+              <div
+                role="progressbar"
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-valuenow={percent}
+                aria-label={t.home.collectionTitle}
+                className="h-2.5 overflow-hidden rounded-full bg-inactive"
+              >
+                <div className="fd-grow-x h-full rounded-full bg-gold" style={{ width: `${percent}%` }} />
               </div>
-              <p className="rounded-2xl bg-gold/15 px-4 py-3 text-sm">
-                <span className="font-semibold">{t.home.deadlineLabel}:</span> {formatDay(deadline, lang)}{" "}
-                <span className="text-muted">· {leftText}</span>
+              <p className="flex flex-wrap items-center justify-between gap-2 text-sm">
+                <span>
+                  <span className="text-muted">{t.home.deadlineLabel}:</span> {formatDay(deadline, lang)}
+                </span>
+                <span className="rounded-full bg-accent-soft px-2.5 py-0.5 text-xs font-semibold text-paid-fg">{leftText}</span>
               </p>
             </>
           ) : (
-            <p className="rounded-2xl bg-fg/5 px-4 py-3 text-sm text-muted">{t.home.collectionHidden}</p>
+            <p className="rounded-2xl bg-inactive px-4 py-3 text-sm text-muted">{t.home.collectionHidden}</p>
           )}
+          <ButtonLink href="/deposits" className="w-full bg-accent">
+            {t.home.depositButton}
+          </ButtonLink>
+        </Card>
+
+        {/* 4) Members: paid ones highlighted */}
+        <Card className="space-y-4">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <h2 className="text-lg font-bold">{t.home.ringTitle}</h2>
+            <p className="text-sm text-muted">
+              <CountUp value={fund?.memberCount ?? active.length} /> {t.home.ringMembers}
+            </p>
+          </div>
+          {totals ? (
+            <ul className="grid grid-cols-5 justify-items-center gap-3 sm:grid-cols-6">
+              {active.map((m) => {
+                const url = avatars.get(m.id);
+                return (
+                  <li key={m.id}>
+                    <Link
+                      href={`/members/${m.id}`}
+                      title={m.name || "—"}
+                      aria-label={`${m.name || "—"}: ${m.paidThisMonth ? t.home.legendPaid : t.home.legendUnpaid}`}
+                      className={cn(
+                        "fd-press fd-pop grid size-12 place-items-center overflow-hidden rounded-full text-sm font-bold outline-offset-2 focus-visible:outline-2 focus-visible:outline-accent",
+                        m.paidThisMonth ? "bg-paid text-paid-fg ring-2 ring-paid-fg/40" : "bg-inactive text-muted",
+                      )}
+                    >
+                      {url ? (
+                        // eslint-disable-next-line @next/next/no-img-element -- private signed URL
+                        <img
+                          src={url}
+                          alt=""
+                          width={48}
+                          height={48}
+                          loading="lazy"
+                          decoding="async"
+                          className={cn("size-full object-cover object-[center_30%]", !m.paidThisMonth && "opacity-60 grayscale")}
+                        />
+                      ) : (
+                        m.memberNo
+                      )}
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          ) : (
+            <Alert>{t.directory.loadError}</Alert>
+          )}
+          <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-muted">
+            <span className="flex items-center gap-3">
+              <span className="flex items-center gap-1.5"><span className="size-3 rounded-full bg-paid ring-2 ring-paid-fg/40" />{t.home.legendPaid}</span>
+              <span className="flex items-center gap-1.5"><span className="size-3 rounded-full bg-inactive" />{t.home.legendUnpaid}</span>
+            </span>
+            <Link href="/members" className="font-semibold text-accent hover:underline">
+              {t.home.seeAllMembers} →
+            </Link>
+          </div>
+        </Card>
+      </div>
+
+      {/* 5) Two small stats */}
+      <div className="grid grid-cols-2 gap-4">
+        <Card className="p-4 sm:p-5">
+          <p className="text-xs font-medium text-muted">{t.home.myTotalDeposit}</p>
+          <p className="mt-1 truncate text-xl font-bold sm:text-2xl">{me ? formatTaka(me.capital) : "—"}</p>
+        </Card>
+        <Card className="p-4 sm:p-5">
+          <p className="text-xs font-medium text-muted">{t.home.monthExpenses}</p>
+          <p className="mt-1 truncate text-xl font-bold sm:text-2xl">{formatTaka(monthExpenseTotal)}</p>
         </Card>
       </div>
 
       {/* Expenses by category and investments */}
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid gap-5 lg:grid-cols-2">
         <Card className="space-y-3">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <h2 className="text-lg font-bold">{t.home.expensesTitle}</h2>
@@ -226,8 +278,8 @@ export default async function HomePage() {
                     <span className="truncate font-medium">{r.name}</span>
                     <span className="font-bold">{formatTaka(r.total)}</span>
                   </div>
-                  <div className="mt-1 h-2 overflow-hidden rounded-full bg-fg/10" aria-hidden>
-                    <div className="h-full rounded-full bg-accent" style={{ width: `${Math.max(3, Math.round((Math.abs(r.total) / maxCategory) * 100))}%` }} />
+                  <div className="mt-1 h-2 overflow-hidden rounded-full bg-inactive" aria-hidden>
+                    <div className="fd-grow-x h-full rounded-full bg-accent" style={{ width: `${Math.max(3, Math.round((Math.abs(r.total) / maxCategory) * 100))}%` }} />
                   </div>
                 </li>
               ))}
@@ -242,19 +294,19 @@ export default async function HomePage() {
             </p>
           ) : fund ? (
             <dl className="grid grid-cols-2 gap-3 text-sm">
-              <div className="rounded-2xl border border-border bg-surface-strong/60 p-3">
+              <div className="rounded-2xl bg-inactive p-3">
                 <dt className="text-xs text-muted">{t.money.heldInvestments}</dt>
                 <dd className="mt-0.5 text-lg font-bold"><CountUp value={heldCount} /></dd>
               </div>
-              <div className="rounded-2xl border border-border bg-surface-strong/60 p-3">
+              <div className="rounded-2xl bg-inactive p-3">
                 <dt className="text-xs text-muted">{t.money.heldCost}</dt>
                 <dd className="mt-0.5 truncate text-lg font-bold">{formatTaka(fund.invested)}</dd>
               </div>
-              <div className="rounded-2xl border border-border bg-surface-strong/60 p-3">
+              <div className="rounded-2xl bg-inactive p-3">
                 <dt className="text-xs text-muted">{t.money.soldInvestments}</dt>
                 <dd className="mt-0.5 text-lg font-bold"><CountUp value={soldCount} /></dd>
               </div>
-              <div className="rounded-2xl border border-border bg-surface-strong/60 p-3">
+              <div className="rounded-2xl bg-inactive p-3">
                 <dt className="text-xs text-muted">{t.money.realizedProfit}</dt>
                 <dd className={`mt-0.5 truncate text-lg font-bold ${fund.realizedProfit < 0 ? "text-danger" : ""}`}>{formatTaka(fund.realizedProfit)}</dd>
               </div>
@@ -268,52 +320,51 @@ export default async function HomePage() {
         </Card>
       </div>
 
-      {/* Quick links */}
-      <div>
-        <h2 className="mb-3 text-lg font-bold">{t.home.quickLinks}</h2>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <Link href="/deposits" className="fd-press group block">
-            <Card className="h-full p-5 transition group-hover:border-accent sm:p-5">
-              <p className="font-bold">{t.home.depositsCardTitle}</p>
-              <p className="mt-1 text-sm text-muted">{t.home.depositsCardBody}</p>
-            </Card>
-          </Link>
-          <Link href="/profile" className="fd-press group block">
-            <Card className="h-full p-5 transition group-hover:border-accent sm:p-5">
-              <p className="font-bold">{t.home.profileCardTitle}</p>
-              <p className="mt-1 text-sm text-muted">{t.home.profileCardBody}</p>
-            </Card>
-          </Link>
-          {isAdmin && (
-            <>
-              <Link href="/admin/members" className="fd-press group block">
-                <Card className="h-full p-5 transition group-hover:border-accent sm:p-5">
-                  <p className="font-bold">{t.admin.membersCardTitle}</p>
-                  <p className="mt-1 text-sm text-muted">{t.admin.membersCardBody}</p>
+      {/* Admin shortcuts (admins only, as before) */}
+      {isAdmin && (
+        <div>
+          <h2 className="mb-3 text-lg font-bold">{t.home.adminLinks}</h2>
+          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+            {[
+              { href: "/admin/members", title: t.admin.membersCardTitle, body: t.admin.membersCardBody },
+              { href: "/admin/deposits", title: t.admin.depositsCardTitle, body: t.admin.depositsCardBody },
+              { href: "/admin/expenses", title: t.admin.expensesCardTitle, body: t.admin.expensesCardBody },
+              { href: "/admin/investments", title: t.admin.investmentsCardTitle, body: t.admin.investmentsCardBody },
+            ].map((l) => (
+              <Link key={l.href} href={l.href} className="fd-press group block">
+                <Card className="h-full p-4 transition group-hover:border-gold sm:p-5">
+                  <p className="font-bold">{l.title}</p>
+                  <p className="mt-1 text-xs text-muted sm:text-sm">{l.body}</p>
                 </Card>
               </Link>
-              <Link href="/admin/deposits" className="fd-press group block">
-                <Card className="h-full p-5 transition group-hover:border-accent sm:p-5">
-                  <p className="font-bold">{t.admin.depositsCardTitle}</p>
-                  <p className="mt-1 text-sm text-muted">{t.admin.depositsCardBody}</p>
-                </Card>
-              </Link>
-              <Link href="/admin/expenses" className="fd-press group block">
-                <Card className="h-full p-5 transition group-hover:border-accent sm:p-5">
-                  <p className="font-bold">{t.admin.expensesCardTitle}</p>
-                  <p className="mt-1 text-sm text-muted">{t.admin.expensesCardBody}</p>
-                </Card>
-              </Link>
-              <Link href="/admin/investments" className="fd-press group block">
-                <Card className="h-full p-5 transition group-hover:border-accent sm:p-5">
-                  <p className="font-bold">{t.admin.investmentsCardTitle}</p>
-                  <p className="mt-1 text-sm text-muted">{t.admin.investmentsCardBody}</p>
-                </Card>
-              </Link>
-            </>
-          )}
+            ))}
+          </div>
         </div>
-      </div>
+      )}
+    </div>
+  );
+}
+
+/** Gold ring that fills to the collection percentage once (CSS, see .fd-ring-progress). */
+function ProgressRing({ percent, label }: { percent: number; label: string }) {
+  const r = 30;
+  const c = 2 * Math.PI * r;
+  return (
+    <div className="relative size-20 shrink-0" aria-hidden title={label}>
+      <svg viewBox="0 0 72 72" className="size-full -rotate-90">
+        <circle cx="36" cy="36" r={r} fill="none" strokeWidth="7" className="stroke-inactive" />
+        <circle
+          cx="36"
+          cy="36"
+          r={r}
+          fill="none"
+          strokeWidth="7"
+          strokeLinecap="round"
+          className="fd-ring-progress stroke-gold"
+          style={{ ["--c" as string]: c, ["--to" as string]: c * (1 - percent / 100), strokeDasharray: c, strokeDashoffset: c * (1 - percent / 100) }}
+        />
+      </svg>
+      <span className="absolute inset-0 grid place-items-center text-sm font-bold">{percent}%</span>
     </div>
   );
 }

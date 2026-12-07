@@ -193,7 +193,7 @@ export function SaleForm({ today, investments }: { today: string; investments: O
         <Field id="s-date" type="date" label={t.money.saleDateLabel} value={f.date} onChange={set("date")} />
       </div>
       {showing && (preview || previewErr) && (
-        <div aria-live="polite" className="rounded-2xl border border-border bg-fg/5 px-4 py-3 text-sm">
+        <div aria-live="polite" className="rounded-2xl border border-border bg-inactive px-4 py-3 text-sm">
           {preview ? (
             <>
               <p className="font-semibold">{t.money.salePreview}</p>

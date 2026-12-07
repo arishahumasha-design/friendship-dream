@@ -109,7 +109,7 @@ export default async function AdminMembersPage({ searchParams }: PageProps<"/adm
             href={`/admin/members?tab=${k}`}
             aria-current={tab === k ? "page" : undefined}
             className={cn(
-              "inline-flex h-10 shrink-0 items-center gap-2 rounded-full border px-4 text-sm font-semibold transition",
+              "inline-flex h-10 shrink-0 items-center gap-2 rounded-[14px] border px-4 text-sm font-semibold transition",
               tab === k
                 ? "border-accent bg-accent text-accent-fg"
                 : "border-border bg-surface hover:bg-accent-soft",
@@ -119,7 +119,7 @@ export default async function AdminMembersPage({ searchParams }: PageProps<"/adm
             <span
               className={cn(
                 "rounded-full px-1.5 text-xs",
-                tab === k ? "bg-black/15" : k === "pending" && counts.pending ? "bg-gold/30" : "bg-fg/8",
+                tab === k ? "bg-black/15" : k === "pending" && counts.pending ? "bg-gold/30" : "bg-inactive",
               )}
             >
               {counts[k]}

@@ -96,7 +96,7 @@ export default async function AdminInvestmentsPage({ searchParams }: PageProps<"
           {r.kind !== "purchase" && r.description && <p className="whitespace-pre-line text-sm text-muted">{r.description}</p>}
           {r.kind === "investment_cost" && <p className="text-xs text-muted">{purchaseTarget ? t.money.costHintPending : t.money.costHintHeld}</p>}
           {resultPreview !== null && (
-            <p className="rounded-2xl bg-fg/5 px-4 py-2 text-sm">
+            <p className="rounded-2xl bg-inactive px-4 py-2 text-sm">
               {t.money.saleBasis}: {formatTaka(target!.basis)} ·{" "}
               <span className={cn("font-bold", resultPreview < 0 ? "text-danger" : "text-accent")}>
                 {resultPreview < 0 ? t.money.lossWord : resultPreview > 0 ? t.money.profitWord : t.money.noGainLoss}: {formatTaka(Math.abs(resultPreview))}
@@ -163,7 +163,7 @@ export default async function AdminInvestmentsPage({ searchParams }: PageProps<"
               <summary className="cursor-pointer font-semibold">{t.money.participantsLabel} ({p.size})</summary>
               <ul className="mt-2 grid gap-1 sm:grid-cols-2">
                 {[...p].map(([mid, v]) => (
-                  <li key={mid} className="flex justify-between gap-3 rounded-xl bg-fg/5 px-3 py-1.5">
+                  <li key={mid} className="flex justify-between gap-3 rounded-xl bg-inactive px-3 py-1.5">
                     <span className="truncate">{who(mid)}</span>
                     <span className="font-medium">{formatTaka(fromCents(sumCents(v)))}</span>
                   </li>
@@ -257,12 +257,12 @@ export default async function AdminInvestmentsPage({ searchParams }: PageProps<"
               href={`/admin/investments?tab=${k}`}
               aria-current={tab === k ? "page" : undefined}
               className={cn(
-                "inline-flex h-10 shrink-0 items-center gap-2 rounded-full border px-4 text-sm font-semibold transition",
+                "inline-flex h-10 shrink-0 items-center gap-2 rounded-[14px] border px-4 text-sm font-semibold transition",
                 tab === k ? "border-accent bg-accent text-accent-fg" : "border-border bg-surface hover:bg-accent-soft",
               )}
             >
               {k === "held" ? t.money.tabHeld : t.money.tabSold}
-              <span className={cn("rounded-full px-1.5 text-xs", tab === k ? "bg-black/15" : "bg-fg/8")}>
+              <span className={cn("rounded-full px-1.5 text-xs", tab === k ? "bg-black/15" : "bg-inactive")}>
                 {inv.rows.filter((i) => i.status === k).length}
               </span>
             </Link>
@@ -281,7 +281,7 @@ export default async function AdminInvestmentsPage({ searchParams }: PageProps<"
 
 function Stat({ label, value, sub, tone }: { label: string; value: string; sub?: string; tone?: string }) {
   return (
-    <div className="min-w-0 rounded-2xl border border-border bg-surface-strong/60 p-3">
+    <div className="min-w-0 rounded-2xl border border-border bg-inactive p-3">
       <dt className="text-xs text-muted">{label}</dt>
       <dd className="mt-0.5 truncate font-bold">{value}</dd>
       {sub && <p className={cn("mt-0.5 text-xs font-semibold", tone)}>{sub}</p>}

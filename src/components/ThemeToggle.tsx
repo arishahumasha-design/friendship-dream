@@ -66,7 +66,7 @@ export function ThemeToggle() {
       onClick={onClick}
       title={`${t.common.theme}: ${label}`}
       aria-label={`${t.common.theme}: ${label}`}
-      className="inline-flex h-10 items-center gap-1.5 rounded-full border border-border bg-surface px-3 text-sm font-medium text-fg backdrop-blur transition hover:bg-accent-soft"
+      className="inline-flex h-10 items-center gap-1.5 rounded-[14px] border border-border bg-surface px-3 text-sm font-medium text-fg backdrop-blur transition hover:bg-accent-soft"
     >
       <span aria-hidden className="inline-flex size-4 items-center justify-center">
         {current === "light" && <SunIcon />}

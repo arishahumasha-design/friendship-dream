@@ -130,7 +130,7 @@ export function ExpenseForm({
         <TextArea id="e-desc" label={t.money.expenseDescription} hint={t.money.optional} value={f.description} maxLength={1000} onChange={set("description")} />
         <div className="space-y-1.5">
           <span className="text-sm font-medium">{t.money.receiptLabel}</span>
-          <label htmlFor="e-receipt" className="flex h-11 cursor-pointer items-center justify-center rounded-full border border-border bg-surface px-4 text-sm font-semibold transition hover:bg-accent-soft">
+          <label htmlFor="e-receipt" className="flex h-11 cursor-pointer items-center justify-center rounded-[14px] border border-border bg-surface px-4 text-sm font-semibold transition hover:bg-accent-soft">
             {file ? t.money.changeFile : t.money.chooseFile}
           </label>
           <input key={fileKey} id="e-receipt" type="file" accept={acceptFor("receipt")} className="sr-only" onChange={(e) => onPick(e.currentTarget)} />

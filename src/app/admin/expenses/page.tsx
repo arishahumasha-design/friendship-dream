@@ -165,7 +165,7 @@ export default async function AdminExpensesPage({ searchParams }: PageProps<"/ad
               href={`/admin/expenses?tab=${k}`}
               aria-current={tab === k ? "page" : undefined}
               className={cn(
-                "inline-flex h-10 shrink-0 items-center gap-2 rounded-full border px-4 text-sm font-semibold transition",
+                "inline-flex h-10 shrink-0 items-center gap-2 rounded-[14px] border px-4 text-sm font-semibold transition",
                 tab === k ? "border-accent bg-accent text-accent-fg" : "border-border bg-surface hover:bg-accent-soft",
               )}
             >

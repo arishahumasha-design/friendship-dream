@@ -105,7 +105,7 @@ export function SettingsForm({ initial }: { initial: AppSettings }) {
                 aria-checked={seeOthers === o.on}
                 onClick={() => setSeeOthers(o.on)}
                 className={cn(
-                  "h-9 min-w-20 rounded-full px-4 text-sm font-semibold transition",
+                  "h-9 min-w-20 rounded-[14px] px-4 text-sm font-semibold transition",
                   seeOthers === o.on ? "bg-accent text-accent-fg" : "hover:bg-accent-soft",
                 )}
               >

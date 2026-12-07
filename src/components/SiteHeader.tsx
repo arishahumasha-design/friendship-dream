@@ -6,6 +6,7 @@ import { getI18n } from "@/lib/i18n/server";
 import { createClient } from "@/lib/supabase/server";
 import { LanguageToggle } from "./LanguageToggle";
 import { MainNav } from "./MainNav";
+import { MobileTabBar } from "./MobileTabBar";
 import { Logo } from "./Logo";
 import { ThemeToggle } from "./ThemeToggle";
 import { ButtonLink } from "./ui";
@@ -22,7 +23,8 @@ export async function SiteHeader() {
   const pinned = profile && active ? pinnedCount : 0;
 
   return (
-    <header className="sticky top-0 z-30 border-b border-border bg-bg/70 backdrop-blur-xl">
+    <>
+    <header className="sticky top-0 z-30 border-b border-border bg-bg/85 backdrop-blur-xl">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4">
         <Link href={active ? "/home" : "/"} className="flex min-w-0 items-center gap-2.5">
           <Logo size={36} />
@@ -36,7 +38,7 @@ export async function SiteHeader() {
             <form action={logout}>
               <button
                 type="submit"
-                className="inline-flex h-10 items-center whitespace-nowrap rounded-full px-3 text-sm font-medium text-fg hover:bg-accent-soft"
+                className="inline-flex h-10 items-center whitespace-nowrap rounded-[14px] px-3 text-sm font-medium text-fg hover:bg-accent-soft"
               >
                 {t.common.logout}
               </button>
@@ -50,5 +52,8 @@ export async function SiteHeader() {
       </div>
       {profile && active && <MainNav isAdmin={isAdminRole(profile.role)} pinnedNotices={pinned} />}
     </header>
+    {/* outside <header>: its backdrop blur would trap a fixed-position bar */}
+    {profile && active && <MobileTabBar pinnedNotices={pinned} />}
+    </>
   );
 }

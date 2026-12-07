@@ -10,7 +10,7 @@ export function Card({ className, ...props }: ComponentProps<"div">) {
   return (
     <div
       className={cn(
-        "fd-fade-in rounded-3xl border border-border bg-surface p-6 shadow-[0_10px_40px_-12px_rgb(16_32_26/0.18)] backdrop-blur-xl sm:p-8",
+        "fd-fade-in rounded-3xl border border-border bg-surface p-5 shadow-card sm:p-7",
         className,
       )}
       {...props}
@@ -22,13 +22,13 @@ type Variant = "primary" | "secondary" | "ghost" | "danger";
 
 const variants: Record<Variant, string> = {
   primary: "bg-accent text-accent-fg hover:brightness-110 shadow-sm",
-  secondary: "border border-border bg-surface text-fg hover:bg-accent-soft backdrop-blur",
+  secondary: "border border-border bg-surface text-fg hover:bg-accent-soft",
   ghost: "text-fg hover:bg-accent-soft",
   danger: "bg-danger text-white hover:brightness-110",
 };
 
 const buttonBase =
-  "fd-press inline-flex h-11 items-center justify-center gap-2 whitespace-nowrap rounded-full px-5 text-sm font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-60";
+  "fd-press inline-flex h-11 items-center justify-center gap-2 whitespace-nowrap rounded-2xl px-5 text-sm font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-60";
 
 export function Button({
   variant = "primary",
@@ -59,7 +59,7 @@ export function Field({
       </label>
       <input
         id={id}
-        className="block h-11 w-full rounded-2xl border border-border bg-surface-strong px-4 text-base text-fg placeholder:text-muted/70 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/30"
+        className="block h-11 w-full rounded-[14px] border border-border bg-surface-strong px-4 text-base text-fg placeholder:text-muted/70 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/30"
         {...props}
       />
       {hint && <p className="text-xs text-muted">{hint}</p>}
@@ -81,7 +81,7 @@ export function Select({
       </label>
       <select
         id={id}
-        className="block h-11 w-full rounded-2xl border border-border bg-surface-strong px-3 text-base text-fg focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/30"
+        className="block h-11 w-full rounded-[14px] border border-border bg-surface-strong px-3 text-base text-fg focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/30"
         {...props}
       >
         {children}
@@ -105,7 +105,7 @@ export function TextArea({
       <textarea
         id={id}
         rows={3}
-        className="block w-full rounded-2xl border border-border bg-surface-strong px-4 py-3 text-base text-fg placeholder:text-muted/70 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/30"
+        className="block w-full rounded-[14px] border border-border bg-surface-strong px-4 py-3 text-base text-fg placeholder:text-muted/70 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/30"
         {...props}
       />
       {hint && <p className="text-xs text-muted">{hint}</p>}
@@ -122,9 +122,9 @@ export function Chip({
   children: ReactNode;
 }) {
   const tones = {
-    neutral: "bg-fg/8 text-muted",
+    neutral: "bg-inactive text-muted",
     accent: "bg-accent-soft text-accent",
-    gold: "bg-gold/20 text-[#8a5a00] dark:text-gold",
+    gold: "bg-gold/20 text-[#6e5518] dark:text-gold",
     danger: "bg-danger-soft text-danger",
   };
   return (

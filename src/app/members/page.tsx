@@ -34,7 +34,7 @@ export default async function MembersPage() {
 
       <div className="mt-6 space-y-4">
         {totals === null && <Alert>{t.directory.loadError}</Alert>}
-        {onlyYou && <p className="rounded-2xl bg-fg/5 px-4 py-3 text-sm text-muted">{t.directory.onlyYou}</p>}
+        {onlyYou && <p className="rounded-2xl bg-inactive px-4 py-3 text-sm text-muted">{t.directory.onlyYou}</p>}
 
         {totals !== null && members.length === 0 && (
           <Card className="text-center text-sm text-muted">{t.directory.empty}</Card>

@@ -58,7 +58,7 @@ export function RequestActions({
     <div className="space-y-3">
       {error && <Alert>{error}</Alert>}
       {kind === "purchase" && basis !== undefined && !rejecting && (
-        <p className="rounded-2xl bg-fg/5 px-4 py-2 text-sm">
+        <p className="rounded-2xl bg-inactive px-4 py-2 text-sm">
           {t.money.approveBasis}: <span className="font-bold">{formatTaka(basis)}</span>
         </p>
       )}

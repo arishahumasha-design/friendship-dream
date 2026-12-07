@@ -9,7 +9,7 @@ export function Bone({ className }: { className?: string }) {
 /** Card-shaped placeholder that matches the glass cards. */
 export function SkeletonCard({ className, children }: { className?: string; children?: ReactNode }) {
   return (
-    <div aria-hidden className={cn("rounded-3xl border border-border bg-surface p-6 backdrop-blur-xl sm:p-8", className)}>
+    <div aria-hidden className={cn("rounded-3xl border border-border bg-surface p-5 sm:p-7", className)}>
       {children}
     </div>
   );
