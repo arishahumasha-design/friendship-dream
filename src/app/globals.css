@@ -8,10 +8,9 @@
    "gold" is only for key highlights (progress, ring, main button, active nav).
    "hero" = the big total-fund card: solid navy in light mode, a bordered card in dark mode. */
 :root {
-  /* logo: navy mark, white letters, gold spark */
+  /* logo: navy circle, white letters (no gold in the logo) */
   --logo-bg: #0b2545;
   --logo-fg: #ffffff;
-  --logo-spark: #c8a24a;
 
   --bg: #f4f6fa;
   --fg: #0f1b33;
@@ -39,10 +38,9 @@
 }
 
 [data-theme="dark"] {
-  /* logo: gold mark, dark letters and spark */
-  --logo-bg: #d4af5a;
-  --logo-fg: #1a1405;
-  --logo-spark: #0a1220;
+  /* logo: very light circle, navy letters */
+  --logo-bg: #e6ecf5;
+  --logo-fg: #0b2545;
   --bg: #0a1220;
   --fg: #e6ecf5;
   --muted: #8a9bb8;
@@ -71,10 +69,9 @@
 /* No-JS fallback: follow the system setting when no theme was applied. */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme]) {
-    /* logo: gold mark, dark letters and spark */
-    --logo-bg: #d4af5a;
-    --logo-fg: #1a1405;
-    --logo-spark: #0a1220;
+    /* logo: very light circle, navy letters */
+    --logo-bg: #e6ecf5;
+    --logo-fg: #0b2545;
     --bg: #0a1220;
     --fg: #e6ecf5;
     --muted: #8a9bb8;

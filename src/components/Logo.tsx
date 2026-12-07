@@ -1,6 +1,6 @@
 /**
- * FD monogram. Light mode: navy circle, white F and D, gold spark.
- * Dark mode: gold circle with dark letters (colors come from the --logo-* tokens in globals.css).
+ * FD monogram, no accent color. Light mode: navy circle with white F and D.
+ * Dark mode: very light circle with navy letters (colors come from the --logo-* tokens in globals.css).
  */
 export function Logo({ size = 40, className }: { size?: number; className?: string }) {
   return (
@@ -25,10 +25,6 @@ export function Logo({ size = 40, className }: { size?: number; className?: stri
         <path d="M34 60H52" />
         <path d="M72 32H78A28 28 0 0 1 78 88H72Z" />
       </g>
-      <path
-        d="M70 14L72.5 19.5L78 22L72.5 24.5L70 30L67.5 24.5L62 22L67.5 19.5Z"
-        style={{ fill: "var(--logo-spark, #C8A24A)" }}
-      />
     </svg>
   );
 }

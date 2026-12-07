@@ -1,7 +1,7 @@
 # Friendship Dream (FD) — Samiti Management Website
 
 Owner: Ibrahim (Bengali speaker; talk to him in Bengali, keep code and file names in English).
-Brand: **Friendship Dream (FD)**. Logo: an FD monogram with a small spark — light mode navy circle `#0B2545`, white letters, gold spark `#C8A24A`; dark mode gold circle `#D4AF5A` with dark letters `#1A1405`. Palette (navy + gold, decided 2026-12-07): see the CSS variables in `src/app/globals.css`.
+Brand: **Friendship Dream (FD)**. Logo: an FD monogram, no accent color — light mode navy circle `#0B2545` with white letters; dark mode very light circle `#E6ECF5` with navy letters. Favicon: navy circle, white letters. Gold is only for buttons, progress and active nav, never in the logo. Palette (navy + gold, decided 2026-12-07): see the CSS variables in `src/app/globals.css`.
 Design reference: the Claude design canvas "সমিতি হোম স্ক্রিন ডিজাইন" (https://claude.ai/artifact/9NF34WgG6fvtn1ryc761zx) has the approved home dashboard and logo. Match its look: modern, glass-style cards, rounded corners, count-up numbers, a ring of member photos slowly rotating around a "15 members" disc, light and dark mode.
 Design update (2026-12-07, Ibrahim): navy + gold palette and a new home layout (total-fund hero card, collection card with gold progress, member circles with paid/unpaid, two small stat cards, floating bottom tab bar on phones). This replaces the emerald colors and the rotating member ring.
 
