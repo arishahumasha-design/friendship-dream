@@ -29,6 +29,8 @@ export const en = {
     fallback2: "Interest-free and halal, with full transparency.",
     ctaJoin: "Create an account",
     ctaLogin: "Member log in",
+    ctaHome: "Go to home",
+    ctaStatus: "See approval status",
     point1Title: "Interest-free",
     point1Body: "Every taka stays halal. No interest, ever.",
     point2Title: "Transparent",

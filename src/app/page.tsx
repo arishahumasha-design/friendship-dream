@@ -1,16 +1,19 @@
 import { Logo } from "@/components/Logo";
 import { ButtonLink } from "@/components/ui";
+import { getCurrentProfile } from "@/lib/auth";
 import { loadSiteContent, pickText, SITE_KEYS } from "@/lib/content";
 import { getI18n } from "@/lib/i18n/server";
 import { createClient } from "@/lib/supabase/server";
 
 /**
  * Public landing page: the logo, a few short messages from site_content (editable by the super admin)
- * and the Login / Sign up buttons. No member data, no numbers.
+ * and the buttons. No member data, no numbers.
+ * Buttons follow the session: logged out → Sign up / Log in; active member → Home;
+ * logged in but not active → the approval status page (the proxy decides access, as before).
  */
 export default async function LandingPage() {
-  const { lang, t } = await getI18n();
-  const texts = await loadSiteContent(await createClient(), [...SITE_KEYS.messages]);
+  const [{ lang, t }, profile, supabase] = await Promise.all([getI18n(), getCurrentProfile(), createClient()]);
+  const texts = await loadSiteContent(supabase, [...SITE_KEYS.messages]);
 
   const message1 = pickText(texts.get("home_message_1"), lang, t.landing.fallback1);
   const message2 = pickText(texts.get("home_message_2"), lang, t.landing.fallback2);
@@ -28,10 +31,18 @@ export default async function LandingPage() {
           <p className="max-w-xl text-lg text-muted text-pretty">{message2}</p>
           {message3 && <p className="max-w-xl text-base font-medium text-pretty">{message3}</p>}
           <div className="flex flex-wrap gap-3">
-            <ButtonLink href="/signup">{t.landing.ctaJoin}</ButtonLink>
-            <ButtonLink href="/login" variant="secondary">
-              {t.landing.ctaLogin}
-            </ButtonLink>
+            {!profile ? (
+              <>
+                <ButtonLink href="/signup">{t.landing.ctaJoin}</ButtonLink>
+                <ButtonLink href="/login" variant="secondary">
+                  {t.landing.ctaLogin}
+                </ButtonLink>
+              </>
+            ) : profile.status === "active" ? (
+              <ButtonLink href="/home">{t.landing.ctaHome}</ButtonLink>
+            ) : (
+              <ButtonLink href="/pending">{t.landing.ctaStatus}</ButtonLink>
+            )}
           </div>
         </div>
 

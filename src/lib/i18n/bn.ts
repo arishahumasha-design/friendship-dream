@@ -26,6 +26,8 @@ export const bn: Dictionary = {
     pageNext: "পরের",
   },
   landing: {
+    ctaHome: "হোমে যান",
+    ctaStatus: "অনুমোদনের অবস্থা দেখুন",
     eyebrow: "বন্ধুদের নিজস্ব একটি সমিতি",
     fallback1: "একসাথে সঞ্চয়, একসাথে এগিয়ে চলা।",
     fallback2: "সুদমুক্ত, হালাল ও সম্পূর্ণ স্বচ্ছ।",
