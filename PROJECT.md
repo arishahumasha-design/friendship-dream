@@ -1,8 +1,9 @@
 # Friendship Dream (FD) — Samiti Management Website
 
 Owner: Ibrahim (Bengali speaker; talk to him in Bengali, keep code and file names in English).
-Brand: **Friendship Dream (FD)**. Logo: an FD monogram in an emerald circle with a small gold spark (emerald `#0B7A5A`, gold `#F5B83D`, ink `#10201A`, mist `#F3F7F5`; dark mode accent `#34D399`).
+Brand: **Friendship Dream (FD)**. Logo: an FD monogram with a small spark — light mode navy circle `#0B2545`, white letters, gold spark `#C8A24A`; dark mode gold circle `#D4AF5A` with dark letters `#1A1405`. Palette (navy + gold, decided 2026-12-07): see the CSS variables in `src/app/globals.css`.
 Design reference: the Claude design canvas "সমিতি হোম স্ক্রিন ডিজাইন" (https://claude.ai/artifact/9NF34WgG6fvtn1ryc761zx) has the approved home dashboard and logo. Match its look: modern, glass-style cards, rounded corners, count-up numbers, a ring of member photos slowly rotating around a "15 members" disc, light and dark mode.
+Design update (2026-12-07, Ibrahim): navy + gold palette and a new home layout (total-fund hero card, collection card with gold progress, member circles with paid/unpaid, two small stat cards, floating bottom tab bar on phones). This replaces the emerald colors and the rotating member ring.
 
 ## What this is
 A private web app for a 15-member, interest-free (halal) savings and investment samiti. Each member pays 3,000 taka every month. The site keeps members, deposits, expenses, investments and policies, with admin approval for money.
