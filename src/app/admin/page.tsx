@@ -78,6 +78,12 @@ export default async function AdminPage() {
             <p className="mt-1 text-sm text-muted">{t.admin.noticesCardBody}</p>
           </Card>
         </Link>
+        <Link href="/admin/messages" className="group block">
+          <Card className="h-full transition group-hover:border-accent">
+            <p className="text-lg font-bold">{t.messagesAdmin.cardTitle}</p>
+            <p className="mt-1 text-sm text-muted">{t.messagesAdmin.cardBody}</p>
+          </Card>
+        </Link>
         {profile.role === "super_admin" && (
           <>
             <Link href="/admin/policies" className="group block">

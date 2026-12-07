@@ -12,18 +12,18 @@
   --logo-bg: #0b2545;
   --logo-fg: #ffffff;
 
-  --bg: #f4f6fa;
+  --bg: #e9eef6;
   --fg: #0f1b33;
   --muted: #5e6c85;
   --surface: #ffffff;
   --surface-strong: #ffffff;
-  --border: #e2e8f2;
+  --border: #d5deec;
   --accent: #0b2545;
   --accent-fg: #ffffff;
   --accent-soft: #dce4f2;
-  --gold: #c8a24a;
+  --gold: #b8902f;
   --gold-fg: #1a1405;
-  --inactive: #edf0f5;
+  --inactive: #e3e9f4;
   --hero: #0b2545;
   --hero-fg: #ffffff;
   --hero-muted: rgb(255 255 255 / 0.72);
@@ -33,7 +33,7 @@
   --paid-fg: #0b2545;
   --danger: #b42318;
   --danger-soft: rgb(180 35 24 / 0.08);
-  --shadow: 0 10px 30px -14px rgb(15 27 51 / 0.18);
+  --shadow: 0 1px 2px rgb(11 37 69 / 0.05), 0 10px 28px -16px rgb(11 37 69 / 0.24);
   color-scheme: light;
 }
 
@@ -253,7 +253,51 @@ body {
   }
 }
 
+/* ---------- Welcome page ----------
+   fd-orb    : soft background circles that drift slowly
+   fd-reveal : sections fade in while scrolling (browsers without scroll timelines just show them)
+   fd-rotate : stacked messages that cross-fade (keyframes are generated in RotatingMessages.tsx) */
+.fd-orb {
+  position: absolute;
+  border-radius: 9999px;
+  background: radial-gradient(circle, var(--orb) 0%, transparent 68%);
+  animation: fd-drift 18s ease-in-out infinite alternate;
+}
+@keyframes fd-drift {
+  to {
+    transform: translate3d(24px, -32px, 0) scale(1.08);
+  }
+}
+@supports (animation-timeline: view()) {
+  .fd-reveal {
+    animation: fd-fade-up linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 35%;
+  }
+}
+.fd-rotate > * {
+  grid-area: 1 / 1;
+  opacity: 0;
+}
+.fd-rotate > :first-child:last-child {
+  opacity: 1;
+}
+.fd-rotate:hover > *,
+.fd-rotate:focus-within > * {
+  animation-play-state: paused !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .fd-orb,
+  .fd-reveal {
+    animation: none;
+  }
+  .fd-rotate > * {
+    animation: none !important;
+  }
+  .fd-rotate > :first-child {
+    opacity: 1;
+  }
   .fd-fade-in,
   .fd-stagger > *,
   .fd-count,

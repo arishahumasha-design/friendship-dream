@@ -26,7 +26,7 @@ export async function SiteHeader() {
     <>
     <header className="sticky top-0 z-30 border-b border-border bg-bg/85 backdrop-blur-xl">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4">
-        <Link href={active ? "/home" : "/"} className="flex min-w-0 items-center gap-2.5">
+        <Link href="/" className="flex min-w-0 items-center gap-2.5">
           <Logo size={36} />
           <span className="truncate text-base font-bold tracking-tight">{t.common.brand}</span>
         </Link>

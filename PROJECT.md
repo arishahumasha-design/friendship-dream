@@ -39,7 +39,7 @@ Already designed in `supabase/schema.sql` (Ibrahim runs it once in the Supabase 
 - Money: show as `৳ 1,23,456` (en-IN grouping). Monthly amount 3,000. Deposit deadline: last day of every month.
 
 ## Roles and visibility
-- Public (not logged in): landing page with a few short messages (`site_content`), About, Login/Sign up. No member photos, no money numbers.
+- Public (not logged in): welcome page (fixed headline, intro texts from `site_content`, published hadith / Quran / quotes from `messages`, managed by admins in `/admin/messages`), Login/Sign up. No member names or photos, no money numbers.
 - Logged-in active members: home dashboard, members list, own profile, own transaction history, deposits submit, expenses list, investments list, policies, notices.
 - Members see other members' name, photo and deposit totals (setting `members_can_see_others`, default true). They NEVER see other members' NID, passport, phone, address, nominee or documents.
 - Admin: approve/reject deposits, approve new members, enter expenses and investments, enter historical records, edit policies/notices/about text, view documents.
