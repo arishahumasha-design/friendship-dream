@@ -127,6 +127,59 @@ export async function prepareFile(
   return { ok: true, file: { blob, contentType: blob.type, ext: EXT[blob.type] ?? "jpg" } };
 }
 
+/** Proof photos (deposit / expense receipts): one fixed target, so every proof has a similar size. */
+const PROOF_MAX_SIDE = 1600;
+const PROOF_TARGET_BYTES = 500 * 1024;
+const PROOF_QUALITY = 0.8;
+const PROOF_MIN_QUALITY = 0.62;
+
+/**
+ * Shrinks a receipt photo in the browser before upload: longest side 1600 px, JPEG, aiming under 500 KB.
+ * PDFs, and pictures already inside both limits, are kept as they are.
+ */
+export async function prepareProof(
+  file: File,
+): Promise<{ ok: true; file: PreparedFile } | { ok: false; error: UploadError }> {
+  const checked = checkFile("receipt", file);
+  if (!checked.ok) return checked;
+  if (checked.kind === "pdf") return { ok: true, file: { blob: file, contentType: checked.type, ext: "pdf" } };
+
+  let bitmap: ImageBitmap;
+  try {
+    // "from-image" applies the camera's EXIF rotation
+    bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
+  } catch {
+    return { ok: false, error: "fileUnreadable" };
+  }
+
+  const { width, height } = bitmap;
+  const longSide = Math.max(width, height);
+  if (longSide <= PROOF_MAX_SIDE && file.size <= PROOF_TARGET_BYTES) {
+    bitmap.close();
+    return { ok: true, file: { blob: file, contentType: checked.type, ext: EXT[checked.type] } };
+  }
+
+  let blob: Blob | null = null;
+  // Lower the quality first; only a very busy picture also loses some pixels.
+  for (let side = Math.min(longSide, PROOF_MAX_SIDE); ; side = Math.round(side * 0.85)) {
+    const scale = side / longSide;
+    const canvas = resizeStepwise(bitmap, 0, 0, width, height, Math.max(1, Math.round(width * scale)), Math.max(1, Math.round(height * scale)));
+    if (!canvas) {
+      blob = null;
+      break;
+    }
+    for (let quality = PROOF_QUALITY; quality >= PROOF_MIN_QUALITY; quality -= 0.06) {
+      blob = await toBlob(canvas, "image/jpeg", quality);
+      if (!blob || blob.size <= PROOF_TARGET_BYTES) break;
+    }
+    if (!blob || blob.size <= PROOF_TARGET_BYTES || side <= 1000) break;
+  }
+  bitmap.close();
+  if (!blob) return { ok: false, error: "fileUnreadable" };
+  if (blob.size > MAX_FILE_BYTES) return { ok: false, error: "fileTooLarge" };
+  return { ok: true, file: { blob, contentType: "image/jpeg", ext: "jpg" } };
+}
+
 /**
  * Cuts `area` out of the picture, resizes it to the slot's output size and compresses it.
  * Small source pictures are not blown up: the output is never bigger than the cropped area.

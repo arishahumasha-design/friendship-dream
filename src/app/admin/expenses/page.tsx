@@ -5,7 +5,7 @@ import { ExpenseForm, ReverseExpense } from "@/components/ExpenseForms";
 import { Pager } from "@/components/Pager";
 import { ReceiptButton } from "@/components/ReceiptButton";
 import { RequestActions } from "@/components/RequestActions";
-import { Alert, Card, Chip, cn } from "@/components/ui";
+import { Card, Chip, cn } from "@/components/ui";
 import { requireAdmin } from "@/lib/auth";
 import { formatDay, formatTaka, todayInDhakaPlain } from "@/lib/format";
 import { getI18n } from "@/lib/i18n/server";
@@ -23,7 +23,6 @@ export default async function AdminExpensesPage({ searchParams }: PageProps<"/ad
   const sp = await searchParams;
   const one = (v: string | string[] | undefined) => (typeof v === "string" ? v : "");
   const tab: Tab = (TABS as readonly string[]).includes(one(sp.tab)) ? (one(sp.tab) as Tab) : "pending";
-  const flash = one(sp.flash);
   const page = Math.max(1, Math.floor(Number(one(sp.page) || 1)) || 1);
   const range: [number, number] = [(page - 1) * PAGE_SIZE, page * PAGE_SIZE - 1];
   const supabase = await createClient();
@@ -148,8 +147,6 @@ export default async function AdminExpensesPage({ searchParams }: PageProps<"/ad
       <p className="mt-1.5 text-sm text-muted">{t.money.expensesSubtitle}</p>
 
       <div className="mt-6 space-y-4">
-        {flash === "approved" && <Alert tone="success">{t.money.approvedMsg}</Alert>}
-        {flash === "rejected" && <Alert tone="success">{t.money.rejectedMsg}</Alert>}
 
         <ExpenseForm
           adminId={me.id}

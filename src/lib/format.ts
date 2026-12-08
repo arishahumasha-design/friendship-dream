@@ -13,6 +13,15 @@ export function formatTaka(value: number | string) {
 
 const locale = (lang: Lang) => (lang === "bn" ? "bn-BD" : "en-GB");
 
+/** "340 KB" / "৩৪০ কেবি", "1.2 MB" / "১.২ এমবি" */
+export function formatFileSize(bytes: number, lang: Lang) {
+  const mb = bytes >= 1024 * 1024;
+  const value = new Intl.NumberFormat(lang === "bn" ? "bn-BD" : "en-GB", { maximumFractionDigits: mb ? 1 : 0 }).format(
+    mb ? bytes / (1024 * 1024) : Math.max(1, bytes / 1024),
+  );
+  return `${value} ${lang === "bn" ? (mb ? "এমবি" : "কেবি") : mb ? "MB" : "KB"}`;
+}
+
 /** "2026-11-01" → "November 2026" / "নভেম্বর ২০২৬" */
 export function formatMonth(ymd: string, lang: Lang) {
   const [y, m] = ymd.split("-").map(Number);

@@ -18,6 +18,7 @@ import { acceptFor, CROP_SPECS, cropAndCompress, needsCrop, prepareFile, type Cr
 import { FileThumb } from "./FileThumb";
 import { ImageCropper } from "./ImageCropper";
 import { useI18n } from "./I18nProvider";
+import { useToast } from "./Toast";
 import { Alert, Button, Card, Chip, Field, TextArea } from "./ui";
 
 const PHONE_RE = /^01[3-9]\d{8}$/;
@@ -54,6 +55,7 @@ const NOMINEE_SLOTS: FileSlot[] = ["nominee_photo"];
 export function ProfileForm({ record, mode }: { record: MemberRecord; mode: "complete" | "edit" }) {
   const { t } = useI18n();
   const router = useRouter();
+  const toast = useToast();
   const uid = record.profile.id;
   const formId = useId();
 
@@ -74,7 +76,7 @@ export function ProfileForm({ record, mode }: { record: MemberRecord; mode: "com
     !!record.profile.addressPresent && record.profile.addressPresent === record.profile.addressPermanent,
   );
   const [saving, setSaving] = useState(false);
-  const [result, setResult] = useState<{ ok: true } | { ok: false; error: ErrorKey } | null>(null);
+  const [result, setResult] = useState<{ ok: false; error: ErrorKey } | null>(null);
   const [slots, setSlots] = useState<Partial<Record<FileSlot, SlotState>>>({});
   /** A picked photo waiting on the crop screen. */
   const [cropping, setCropping] = useState<{ slot: FileSlot; file: File; busy?: boolean } | null>(null);
@@ -86,6 +88,7 @@ export function ProfileForm({ record, mode }: { record: MemberRecord; mode: "com
 
   async function onSave(e: FormEvent) {
     e.preventDefault();
+    if (saving) return;
     setResult(null);
 
     const phone = normalizePhone(personal.phone);
@@ -101,6 +104,16 @@ export function ProfileForm({ record, mode }: { record: MemberRecord; mode: "com
 
     const clean = (v: string) => v.trim() || null;
     setSaving(true);
+    try {
+      await save(phone, nomineePhone, nid, clean);
+    } catch {
+      setResult({ ok: false, error: "saveFailed" });
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function save(phone: string, nomineePhone: string, nid: string, clean: (v: string) => string | null) {
     const supabase = createClient();
 
     // role, status, joined_on are never sent; the database trigger blocks them anyway.
@@ -135,12 +148,11 @@ export function ProfileForm({ record, mode }: { record: MemberRecord; mode: "com
       );
       ok = !nErr;
     }
-    setSaving(false);
 
     if (!ok) return setResult({ ok: false, error: "saveFailed" });
     setPersonal((s) => ({ ...s, phone, addressPermanent: sameAddress ? s.addressPresent : s.addressPermanent }));
     setNominee((s) => ({ ...s, phone: nomineePhone, nidNumber: nid }));
-    setResult({ ok: true });
+    toast.success(t.profile.saved);
     router.refresh();
   }
 
@@ -308,9 +320,8 @@ export function ProfileForm({ record, mode }: { record: MemberRecord; mode: "com
         </Card>
 
         <div className="sticky bottom-3 z-10 flex flex-col gap-2 rounded-3xl border border-border bg-surface-strong/90 p-3 shadow-lg backdrop-blur sm:flex-row sm:items-center sm:justify-between">
-          <div className="min-h-5 px-2 text-sm" aria-live="polite">
-            {result?.ok && <span className="font-medium text-accent">{t.profile.saved}</span>}
-            {result && !result.ok && <span className="font-medium text-danger">{t.errors[result.error]}</span>}
+          <div className="min-h-5 px-2 text-sm" role="alert">
+            {result && <span className="font-medium text-danger">{t.errors[result.error]}</span>}
           </div>
           <Button type="submit" disabled={saving} className="sm:min-w-40">
             {saving ? t.profile.saving : t.profile.save}

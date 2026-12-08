@@ -1,9 +1,10 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { unstable_rethrow, useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { reviewDeposit, type ReviewResult } from "@/app/actions/deposits";
 import { useI18n } from "./I18nProvider";
+import { useToast } from "./Toast";
 import { Alert, Button, TextArea } from "./ui";
 
 /**
@@ -22,6 +23,7 @@ export function ReviewActions({
 }) {
   const { t } = useI18n();
   const router = useRouter();
+  const toast = useToast();
   const [busy, startTransition] = useTransition();
   const [rejecting, setRejecting] = useState(false);
   const [confirming, setConfirming] = useState(false);
@@ -31,16 +33,19 @@ export function ReviewActions({
   function run(action: "approve" | "reject") {
     setError(null);
     startTransition(async () => {
-      const res: ReviewResult = await reviewDeposit(depositId, action, { reason });
-      if (!res.ok) {
-        setError(t.deposits[res.error]);
-        return;
+      try {
+        const res: ReviewResult = await reviewDeposit(depositId, action, { reason });
+        if (!res.ok) {
+          setError(t.deposits[res.error]);
+          return;
+        }
+        toast.success(res.message === "approved" ? t.adminDeposits.approvedMsg : t.adminDeposits.rejectedMsg);
+        // this row leaves the "waiting" tab
+        router.refresh();
+      } catch (e) {
+        unstable_rethrow(e);
+        setError(t.deposits.errGeneric);
       }
-      // Show the result on the refreshed list (this row leaves the "waiting" tab).
-      const params = new URLSearchParams(window.location.search);
-      params.set("flash", res.message);
-      router.replace(`/admin/deposits?${params.toString()}`);
-      router.refresh();
     });
   }
 

@@ -5,7 +5,7 @@ import { DepositForm, type DepositPrefill } from "@/components/DepositForm";
 import { Pager } from "@/components/Pager";
 import { depositTone } from "@/components/MemberBits";
 import { ReceiptButton } from "@/components/ReceiptButton";
-import { Alert, Card, Chip, ButtonLink } from "@/components/ui";
+import { Card, Chip, ButtonLink } from "@/components/ui";
 import { getUserId, requireActiveMember } from "@/lib/auth";
 import { DEPOSIT_COLUMNS, mapDeposit, type RawDeposit } from "@/lib/deposits";
 import { formatDateTime, formatMonth, formatTaka } from "@/lib/format";
@@ -59,7 +59,6 @@ export default async function DepositsPage({ searchParams }: PageProps<"/deposit
       <p className="mt-1.5 text-sm text-muted">{t.deposits.subtitle}</p>
 
       <div className="mt-6 space-y-6">
-        {sp.sent && <Alert tone="success">{t.deposits.submitted}</Alert>}
         <DepositForm
           key={source?.id ?? "new"}
           memberId={me.id}

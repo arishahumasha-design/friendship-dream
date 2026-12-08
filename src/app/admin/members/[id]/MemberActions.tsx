@@ -1,6 +1,6 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { unstable_rethrow, useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import {
   changeMemberRole,
@@ -9,6 +9,7 @@ import {
   type MemberAction,
 } from "@/app/actions/members";
 import { useI18n } from "@/components/I18nProvider";
+import { useToast } from "@/components/Toast";
 import { Alert, Button, Card, TextArea } from "@/components/ui";
 import type { MemberStatus, UserRole } from "@/lib/auth";
 
@@ -36,6 +37,7 @@ export function MemberActions({
 }) {
   const { t } = useI18n();
   const router = useRouter();
+  const toast = useToast();
   const [busy, startTransition] = useTransition();
   const [confirming, setConfirming] = useState<Pending | null>(null);
   const [result, setResult] = useState<ActionResult | null>(null);
@@ -45,15 +47,21 @@ export function MemberActions({
   function run(p: Pending) {
     setResult(null);
     startTransition(async () => {
-      const res =
-        p.kind === "status"
-          ? await changeMemberStatus(memberId, p.action, p.action === "incomplete" ? note : undefined)
-          : await changeMemberRole(memberId, p.role);
-      setResult(res);
-      setConfirming(null);
-      if (res.ok) {
-        if (p.kind === "status" && p.action === "incomplete") setNoteOpen(false);
-        router.refresh();
+      try {
+        const res =
+          p.kind === "status"
+            ? await changeMemberStatus(memberId, p.action, p.action === "incomplete" ? note : undefined)
+            : await changeMemberRole(memberId, p.role);
+        setResult(res);
+        setConfirming(null);
+        if (res.ok) {
+          toast.success(t.members[res.message]);
+          if (p.kind === "status" && p.action === "incomplete") setNoteOpen(false);
+          router.refresh();
+        }
+      } catch (e) {
+        unstable_rethrow(e);
+        setResult({ ok: false, error: "failed" });
       }
     });
   }
@@ -110,7 +118,6 @@ export function MemberActions({
     <Card className="space-y-4 p-5 sm:p-6">
       <h2 className="text-lg font-bold">{t.members.actions}</h2>
 
-      {result?.ok && <Alert tone="success">{t.members[result.message]}</Alert>}
       {result && !result.ok && <Alert>{errorText(result.error)}</Alert>}
 
       {locked ? (

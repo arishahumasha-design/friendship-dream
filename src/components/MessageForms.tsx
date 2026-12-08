@@ -4,12 +4,12 @@ import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { deleteMessage, saveMessage, setMessageFlag, type MessageResult } from "@/app/actions/messages";
 import { MAX_REFLECTIONS, MESSAGE_KINDS, REFLECTION_MAX, SHOW_IN, type Message, type MessageKind, type ShowIn } from "@/lib/messages";
+import { useBusy } from "@/lib/useBusy";
 import { useI18n } from "./I18nProvider";
+import { useToast } from "./Toast";
 import { Alert, Button, Card, Chip, Field, Select, TextArea } from "./ui";
 
 const CATEGORIES = ["business", "friendship", "success", "growth"];
-
-type Msg = { tone: "error" | "success"; text: string } | null;
 
 /** New post form, or the edit form of one message (pass `message`). */
 export function MessageForm({ message, onDone }: { message?: Message; onDone?: () => void }) {
@@ -45,8 +45,9 @@ export function MessageForm({ message, onDone }: { message?: Message; onDone?: (
         }
       : empty,
   );
-  const [busy, setBusy] = useState(false);
-  const [msg, setMsg] = useState<Msg>(null);
+  const [busy, runOnce] = useBusy();
+  const [error, setError] = useState<string | null>(null);
+  const toast = useToast();
   const id = message?.id ?? "new";
   const set = (k: keyof typeof f) => (e: { target: { value: string } }) => setF((s) => ({ ...s, [k]: e.target.value }));
 
@@ -55,17 +56,20 @@ export function MessageForm({ message, onDone }: { message?: Message; onDone?: (
     if (busy) return;
     // editing a published hadith: the source must be ticked as checked again (also enforced on the server)
     if (message && f.kind === "hadith" && f.status === "published" && !f.verified) {
-      return setMsg({ tone: "error", text: m.errVerify });
+      return setError(m.errVerify);
     }
-    setBusy(true);
-    setMsg(null);
-    const res = await saveMessage({ id: message?.id, ...f, sortOrder: Number(f.sortOrder || 0) });
-    setBusy(false);
-    if (!res.ok) return setMsg({ tone: "error", text: res.message });
-    if (!message) setF(empty);
-    setMsg({ tone: "success", text: m.saved });
-    router.refresh();
-    onDone?.();
+    await runOnce(
+      async () => {
+        setError(null);
+        const res = await saveMessage({ id: message?.id, ...f, sortOrder: Number(f.sortOrder || 0) });
+        if (!res.ok) return setError(res.message);
+        if (!message) setF(empty);
+        toast.success(m.saved, { toTop: !message });
+        router.refresh();
+        onDone?.();
+      },
+      () => setError(t.errors.saveFailed),
+    );
   }
 
   return (
@@ -132,7 +136,7 @@ export function MessageForm({ message, onDone }: { message?: Message; onDone?: (
           <span className="block text-xs text-muted">{m.verifiedHint}</span>
         </span>
       </label>
-      {msg && <Alert tone={msg.tone}>{msg.text}</Alert>}
+      {error && <Alert>{error}</Alert>}
       <div className="flex flex-wrap gap-2">
         <Button type="submit" disabled={busy} className="w-full sm:w-auto sm:min-w-40">
           {busy ? m.working : m.save}
@@ -153,17 +157,21 @@ export function MessageAdminRow({ message }: { message: Message }) {
   const router = useRouter();
   const m = t.messagesAdmin;
   const [mode, setMode] = useState<"view" | "edit" | "confirmDelete">("view");
-  const [busy, setBusy] = useState(false);
-  const [msg, setMsg] = useState<Msg>(null);
+  const [busy, runOnce] = useBusy();
+  const [error, setError] = useState<string | null>(null);
+  const toast = useToast();
 
-  async function run(action: () => Promise<MessageResult>) {
-    if (busy) return;
-    setBusy(true);
-    setMsg(null);
-    const res = await action();
-    setBusy(false);
-    if (!res.ok) return setMsg({ tone: "error", text: res.message });
-    router.refresh();
+  function run(action: () => Promise<MessageResult>, done: string = m.saved) {
+    return runOnce(
+      async () => {
+        setError(null);
+        const res = await action();
+        if (!res.ok) return setError(res.message);
+        toast.success(done);
+        router.refresh();
+      },
+      () => setError(t.errors.saveFailed),
+    );
   }
 
   return (
@@ -196,12 +204,12 @@ export function MessageAdminRow({ message }: { message: Message }) {
               ))}
             </ul>
           )}
-          {msg && <Alert tone={msg.tone}>{msg.text}</Alert>}
+          {error && <Alert>{error}</Alert>}
 
           {mode === "confirmDelete" ? (
             <div className="flex flex-wrap items-center gap-2">
               <p className="w-full text-sm font-semibold">{m.confirmDelete}</p>
-              <Button type="button" variant="danger" disabled={busy} onClick={() => run(() => deleteMessage(message.id))}>
+              <Button type="button" variant="danger" disabled={busy} onClick={() => run(() => deleteMessage(message.id), m.deleted)}>
                 {busy ? m.working : m.yesDelete}
               </Button>
               <Button type="button" variant="ghost" onClick={() => setMode("view")}>
@@ -228,7 +236,7 @@ export function MessageAdminRow({ message }: { message: Message }) {
                   {message.pinned ? m.unpin : m.pin}
                 </Button>
               )}
-              <Button type="button" variant="secondary" onClick={() => { setMsg(null); setMode("edit"); }}>
+              <Button type="button" variant="secondary" onClick={() => { setError(null); setMode("edit"); }}>
                 {m.edit}
               </Button>
               <Button type="button" variant="ghost" onClick={() => setMode("confirmDelete")} className="text-danger">

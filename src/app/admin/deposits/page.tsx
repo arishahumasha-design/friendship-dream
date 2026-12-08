@@ -5,7 +5,7 @@ import { ManualDepositForm, type MemberOption } from "@/components/ManualDeposit
 import { Avatar, depositTone } from "@/components/MemberBits";
 import { Pager } from "@/components/Pager";
 import { ReviewActions } from "@/components/ReviewActions";
-import { Alert, Button, Card, Chip, cn } from "@/components/ui";
+import { Button, Card, Chip, cn } from "@/components/ui";
 import { signReceipt } from "@/app/actions/files";
 import { requireAdmin } from "@/lib/auth";
 import {
@@ -40,7 +40,6 @@ export default async function AdminDepositsPage({ searchParams }: PageProps<"/ad
   const tab: Tab = (TABS as readonly string[]).includes(one(sp.tab)) ? (one(sp.tab) as Tab) : "pending";
   const monthFilter = MONTH_RE.test(one(sp.month)) ? one(sp.month) : "";
   const memberFilter = UUID_RE.test(one(sp.member)) ? one(sp.member) : "";
-  const flash = one(sp.flash);
 
   // Newest month first, then kind, then submission time; the waiting queue stays oldest-first.
   // Paged (PAGE_SIZE per page) so no row is ever hidden behind a limit.
@@ -146,11 +145,6 @@ export default async function AdminDepositsPage({ searchParams }: PageProps<"/ad
       <p className="mt-1.5 text-sm text-muted">{t.adminDeposits.subtitle}</p>
 
       <div className="mt-6 space-y-4">
-        {flash === "approved" && <Alert tone="success">{t.adminDeposits.approvedMsg}</Alert>}
-        {flash === "rejected" && <Alert tone="success">{t.adminDeposits.rejectedMsg}</Alert>}
-        {flash === "manual" && <Alert tone="success">{t.adminDeposits.manualSaved}</Alert>}
-        {flash === "duplicate" && <Alert>{t.adminDeposits.manualDuplicate}</Alert>}
-
         {isSuper && <ManualDepositForm members={memberOptions} />}
 
         <nav className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1" aria-label={t.adminDeposits.title}>

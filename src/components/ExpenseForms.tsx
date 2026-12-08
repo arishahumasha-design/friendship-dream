@@ -5,8 +5,10 @@ import { useState, type FormEvent } from "react";
 import { proposeExpense, proposeExpenseReversal } from "@/app/actions/money";
 import { newRequestId } from "@/lib/deposits";
 import { createClient } from "@/lib/supabase/client";
-import { acceptFor, prepareFile, type PreparedFile } from "@/lib/upload";
+import { useBusy } from "@/lib/useBusy";
 import { useI18n } from "./I18nProvider";
+import { ProofPicker, type Proof } from "./ProofPicker";
+import { useToast } from "./Toast";
 import { Alert, Button, Card, Field, Select, TextArea } from "./ui";
 
 type Option = { id: string; name: string };
@@ -26,32 +28,22 @@ export function ExpenseForm({
   const { t } = useI18n();
   const router = useRouter();
   const [open, setOpen] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const [msg, setMsg] = useState<{ tone: "error" | "success"; text: string } | null>(null);
+  const [busy, runOnce] = useBusy();
+  const [error, setError] = useState<string | null>(null);
+  const toast = useToast();
   const [f, setF] = useState({ title: "", amount: "", date: today, category: "", investment: "", description: "", spentBy: "" });
-  const [file, setFile] = useState<{ name: string; prepared: PreparedFile } | null>(null);
-  const [fileKey, setFileKey] = useState(0);
-  const [fileError, setFileError] = useState<string | null>(null);
+  const [file, setFile] = useState<Proof | null>(null);
+  const [preparing, setPreparing] = useState(false);
   const set = (k: keyof typeof f) => (e: { target: { value: string } }) => setF((s) => ({ ...s, [k]: e.target.value }));
-
-  async function onPick(input: HTMLInputElement) {
-    const picked = input.files?.[0];
-    input.value = "";
-    if (!picked) return;
-    setFileError(null);
-    const res = await prepareFile("receipt", picked);
-    if (!res.ok) {
-      setFile(null);
-      return setFileError(t.errors[res.error]);
-    }
-    setFile({ name: picked.name, prepared: res.file });
-  }
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
-    if (busy) return;
-    setMsg(null);
-    setBusy(true);
+    if (preparing) return;
+    await runOnce(send, () => setError(t.money.errGeneric));
+  }
+
+  async function send() {
+    setError(null);
     let receiptPath = "";
     if (file) {
       // private 'receipts' bucket, your own folder, a fresh random name every time
@@ -59,10 +51,7 @@ export function ExpenseForm({
       const { error } = await createClient()
         .storage.from("receipts")
         .upload(receiptPath, file.prepared.blob, { contentType: file.prepared.contentType, upsert: false });
-      if (error) {
-        setBusy(false);
-        return setMsg({ tone: "error", text: t.errors.uploadFailed });
-      }
+      if (error) return setError(t.errors.uploadFailed);
     }
     const res = await proposeExpense({
       title: f.title,
@@ -74,12 +63,10 @@ export function ExpenseForm({
       spentBy: f.spentBy,
       receiptPath,
     });
-    setBusy(false);
-    if (!res.ok) return setMsg({ tone: "error", text: res.message });
+    if (!res.ok) return setError(res.message);
     setF({ title: "", amount: "", date: today, category: "", investment: "", description: "", spentBy: "" });
     setFile(null);
-    setFileKey((k) => k + 1);
-    setMsg({ tone: "success", text: t.money.expenseSent });
+    toast.success(t.money.expenseSent, { toTop: true });
     router.refresh();
   }
 
@@ -130,19 +117,14 @@ export function ExpenseForm({
         <TextArea id="e-desc" label={t.money.expenseDescription} hint={t.money.optional} value={f.description} maxLength={1000} onChange={set("description")} />
         <div className="space-y-1.5">
           <span className="text-sm font-medium">{t.money.receiptLabel}</span>
-          <label htmlFor="e-receipt" className="flex h-11 cursor-pointer items-center justify-center rounded-[14px] border border-border bg-surface px-4 text-sm font-semibold transition hover:bg-accent-soft">
-            {file ? t.money.changeFile : t.money.chooseFile}
-          </label>
-          <input key={fileKey} id="e-receipt" type="file" accept={acceptFor("receipt")} className="sr-only" onChange={(e) => onPick(e.currentTarget)} />
-          {file && <p className="truncate text-xs text-accent">{file.name}</p>}
-          {fileError && <p className="text-xs text-danger">{fileError}</p>}
+          <ProofPicker id="e-receipt" value={file} onChange={setFile} onPreparingChange={setPreparing} disabled={busy} />
           <p className="text-xs text-muted">
             {t.money.optional}. {t.money.receiptHint}
           </p>
         </div>
-        {msg && <Alert tone={msg.tone}>{msg.text}</Alert>}
-        <Button type="submit" disabled={busy} className="w-full sm:w-auto sm:min-w-44">
-          {busy ? t.money.working : t.money.submitExpense}
+        {error && <Alert>{error}</Alert>}
+        <Button type="submit" disabled={busy || preparing} className="w-full sm:w-auto sm:min-w-44">
+          {busy ? t.common.submitting : preparing ? t.common.preparingPhoto : t.money.submitExpense}
         </Button>
       </form>
     </Card>
@@ -155,24 +137,28 @@ export function ReverseExpense({ expenseId }: { expenseId: string }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [reason, setReason] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [msg, setMsg] = useState<{ tone: "error" | "success"; text: string } | null>(null);
+  const [busy, runOnce] = useBusy();
+  const [error, setError] = useState<string | null>(null);
+  const toast = useToast();
 
-  async function send() {
-    setBusy(true);
-    const res = await proposeExpenseReversal(expenseId, reason);
-    setBusy(false);
-    if (!res.ok) return setMsg({ tone: "error", text: res.message });
-    setOpen(false);
-    setReason("");
-    setMsg({ tone: "success", text: t.money.reversalSent });
-    router.refresh();
+  function send() {
+    return runOnce(
+      async () => {
+        setError(null);
+        const res = await proposeExpenseReversal(expenseId, reason);
+        if (!res.ok) return setError(res.message);
+        setOpen(false);
+        setReason("");
+        toast.success(t.money.reversalSent);
+        router.refresh();
+      },
+      () => setError(t.money.errGeneric),
+    );
   }
 
   if (!open) {
     return (
       <div className="space-y-2">
-        {msg && <Alert tone={msg.tone}>{msg.text}</Alert>}
         <Button type="button" variant="secondary" onClick={() => setOpen(true)} className="h-9 px-4">
           {t.money.reverse}
         </Button>
@@ -181,11 +167,11 @@ export function ReverseExpense({ expenseId }: { expenseId: string }) {
   }
   return (
     <div className="space-y-2">
-      {msg && <Alert tone={msg.tone}>{msg.text}</Alert>}
+      {error && <Alert>{error}</Alert>}
       <TextArea id={`rev-${expenseId}`} label={t.money.reverseReasonLabel} placeholder={t.money.reversePlaceholder} value={reason} maxLength={500} onChange={(e) => setReason(e.target.value)} />
       <div className="flex gap-2">
         <Button type="button" disabled={busy || !reason.trim()} onClick={send} className="h-10">
-          {busy ? t.money.working : t.money.confirmReverse}
+          {busy ? t.common.submitting : t.money.confirmReverse}
         </Button>
         <Button type="button" variant="secondary" disabled={busy} onClick={() => setOpen(false)} className="h-10">
           {t.money.cancel}

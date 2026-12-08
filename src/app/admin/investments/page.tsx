@@ -20,7 +20,6 @@ export default async function AdminInvestmentsPage({ searchParams }: PageProps<"
   const sp = await searchParams;
   const one = (v: string | string[] | undefined) => (typeof v === "string" ? v : "");
   const tab: Tab = one(sp.tab) === "sold" ? "sold" : "held";
-  const flash = one(sp.flash);
   const supabase = await createClient();
 
   const [inv, income, people, pending, approvedCosts, expenses, partRes] = await Promise.all([
@@ -222,8 +221,6 @@ export default async function AdminInvestmentsPage({ searchParams }: PageProps<"
       <p className="mt-1.5 text-sm text-muted">{t.money.investmentsAdminSubtitle}</p>
 
       <div className="mt-6 space-y-4">
-        {flash === "approved" && <Alert tone="success">{t.money.approvedMsg}</Alert>}
-        {flash === "rejected" && <Alert tone="success">{t.money.rejectedMsg}</Alert>}
         {inv.failed && <Alert>{t.money.errGeneric}</Alert>}
 
         <section className="space-y-3">

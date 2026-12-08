@@ -10,7 +10,9 @@ import {
 import { ADMIN_KINDS, METHODS, newRequestId } from "@/lib/deposits";
 import type { Dictionary } from "@/lib/i18n/types";
 import { currentMonthDhaka, formatMonth, formatTaka, monthOptions, parseAmount } from "@/lib/format";
+import { useBusy } from "@/lib/useBusy";
 import { useI18n } from "./I18nProvider";
+import { useToast } from "./Toast";
 import { Alert, Button, Card, Field, Select, TextArea } from "./ui";
 
 export type MemberOption = { id: string; name: string; memberNo: number };
@@ -34,7 +36,8 @@ export function ManualDepositForm({ members }: { members: MemberOption[] }) {
   const { t, lang } = useI18n();
   const router = useRouter();
   const [open, setOpen] = useState(false);
-  const [busy, setBusy] = useState(false);
+  const [busy, runOnce] = useBusy();
+  const toast = useToast();
   const [error, setError] = useState<string | null>(null);
 
   const [memberId, setMemberId] = useState("");
@@ -70,9 +73,11 @@ export function ManualDepositForm({ members }: { members: MemberOption[] }) {
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
-    if (busy) return;
+    await runOnce(send, () => setError(t.deposits.errGeneric));
+  }
+
+  async function send() {
     setError(null);
-    setBusy(true);
     const res = await createManualDeposit({
       requestId,
       memberId,
@@ -85,13 +90,12 @@ export function ManualDepositForm({ members }: { members: MemberOption[] }) {
       isHistorical: historical,
       correctsDepositId: isCorrection ? corrects : "",
     });
-    setBusy(false);
     if (!res.ok) {
       if (res.error === "errAlreadySaved") {
         // The first click already saved it: show the list instead of an error.
         setOpen(false);
         setRequestId(newRequestId());
-        router.replace("/admin/deposits?flash=duplicate");
+        toast.error(t.adminDeposits.manualDuplicate, { toTop: true });
         router.refresh();
         return;
       }
@@ -108,7 +112,7 @@ export function ManualDepositForm({ members }: { members: MemberOption[] }) {
     setCorrects("");
     setHistorical(false);
     setOpen(false);
-    router.replace("/admin/deposits?flash=manual");
+    toast.success(t.adminDeposits.manualSaved, { toTop: true });
     router.refresh();
   }
 

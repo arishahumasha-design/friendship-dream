@@ -273,6 +273,17 @@ body {
   }
 }
 
+/* success / error message that drops in from the top (Toast.tsx) */
+.fd-toast {
+  animation: fd-toast-in 0.25s ease-out both;
+}
+@keyframes fd-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(-12px);
+  }
+}
+
 /* progress bar / category bars grow from the left once */
 .fd-grow-x {
   transform-origin: left center;
@@ -423,6 +434,7 @@ body {
   .fd-skeleton,
   .fd-grow-x,
   .fd-ring-progress,
+  .fd-toast,
   .fd-pop {
     animation: none;
   }

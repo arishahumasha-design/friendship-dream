@@ -1,10 +1,11 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { unstable_rethrow, useRouter } from "next/navigation";
 import { useState, useTransition, type FormEvent } from "react";
 import { saveInvestmentCosts, type CostSaveResult } from "@/app/actions/investmentCosts";
 import { cleanAmount, L, takaBn, type CostLine } from "@/lib/investmentDetail";
 import { fromCents, sumCents, toCents } from "@/lib/money";
+import { useToast } from "./Toast";
 import { Alert, Button, Card, cn, Field } from "./ui";
 
 type Props = { investmentId: string; total: number; lines: CostLine[]; version: string | null };
@@ -34,7 +35,6 @@ export function CostEditor(props: Props) {
         </span>
       </Button>
 
-      {result?.ok && <Alert tone="success">{L.saved.bn}</Alert>}
       {result && !result.ok && (
         <div className="space-y-2">
           <Alert>{L[result.error].bn}</Alert>
@@ -65,6 +65,7 @@ const blank = (key: number): Draft => ({ key, id: "", labelBn: "", labelEn: "", 
 function EditorForm({ investmentId, total, lines, version, onResult }: Props & { onResult: (r: Result) => void }) {
   const router = useRouter();
   const [pending, start] = useTransition();
+  const toast = useToast();
   const [rows, setRows] = useState<Draft[]>(() =>
     lines.length
       ? lines.map((l, key) => ({ key, id: l.id, labelBn: l.labelBn, labelEn: l.labelEn ?? "", amount: String(l.amount), note: l.note ?? "" }))
@@ -86,13 +87,20 @@ function EditorForm({ investmentId, total, lines, version, onResult }: Props & {
     e.preventDefault();
     if (!canSave) return;
     start(async () => {
-      const r = await saveInvestmentCosts({
-        investmentId,
-        version,
-        lines: rows.map(({ id, labelBn, labelEn, amount, note }) => ({ id, labelBn, labelEn, amount, note })),
-      });
-      onResult(r);
-      if (r.ok) router.refresh();
+      try {
+        const r = await saveInvestmentCosts({
+          investmentId,
+          version,
+          lines: rows.map(({ id, labelBn, labelEn, amount, note }) => ({ id, labelBn, labelEn, amount, note })),
+        });
+        onResult(r);
+        if (!r.ok) return;
+        toast.success(L.saved.bn);
+        router.refresh();
+      } catch (error) {
+        unstable_rethrow(error);
+        onResult({ ok: false, error: "errGeneric" });
+      }
     });
   }
 

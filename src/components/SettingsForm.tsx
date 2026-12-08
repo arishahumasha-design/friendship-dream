@@ -5,7 +5,9 @@ import { useState, type FormEvent } from "react";
 import { saveSettings, type SettingsResult } from "@/app/actions/settings";
 import { formatTaka } from "@/lib/format";
 import type { AppSettings } from "@/lib/settings";
+import { useBusy } from "@/lib/useBusy";
 import { useI18n } from "./I18nProvider";
+import { useToast } from "./Toast";
 import { Alert, Button, Card, Field, cn } from "./ui";
 
 export function SettingsForm({ initial }: { initial: AppSettings }) {
@@ -18,7 +20,8 @@ export function SettingsForm({ initial }: { initial: AppSettings }) {
     shareValue: String(initial.shareValue),
   });
   const [seeOthers, setSeeOthers] = useState(initial.membersCanSeeOthers);
-  const [busy, setBusy] = useState(false);
+  const [busy, runOnce] = useBusy();
+  const toast = useToast();
   const [result, setResult] = useState<SettingsResult | null>(null);
 
   const set = (k: keyof typeof values) => (e: { target: { value: string } }) =>
@@ -26,13 +29,17 @@ export function SettingsForm({ initial }: { initial: AppSettings }) {
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
-    if (busy) return;
-    setBusy(true);
-    setResult(null);
-    const res = await saveSettings({ ...values, membersCanSeeOthers: seeOthers });
-    setBusy(false);
-    setResult(res);
-    if (res.ok) router.refresh();
+    await runOnce(
+      async () => {
+        setResult(null);
+        const res = await saveSettings({ ...values, membersCanSeeOthers: seeOthers });
+        setResult(res);
+        if (!res.ok) return;
+        toast.success(res.changed ? t.settings.saved : t.settings.nothingChanged);
+        router.refresh();
+      },
+      () => setResult({ ok: false, error: "errSaveFailed" }),
+    );
   }
 
   const errorText = (r: Extract<SettingsResult, { ok: false }>) =>
@@ -116,9 +123,6 @@ export function SettingsForm({ initial }: { initial: AppSettings }) {
           <p className="text-xs text-muted">{t.settings.membersSeeHint}</p>
         </fieldset>
 
-        {result?.ok && (
-          <Alert tone="success">{result.changed ? t.settings.saved : t.settings.nothingChanged}</Alert>
-        )}
         {result && !result.ok && <Alert>{errorText(result)}</Alert>}
 
         <Button type="submit" disabled={busy} className="w-full sm:w-auto sm:min-w-44">

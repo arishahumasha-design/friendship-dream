@@ -3,6 +3,7 @@ import { Hind_Siliguri } from "next/font/google";
 import { I18nProvider } from "@/components/I18nProvider";
 import { PageMain } from "@/components/PageMain";
 import { SiteHeader } from "@/components/SiteHeader";
+import { ToastProvider } from "@/components/Toast";
 import { getDictionary, getLang } from "@/lib/i18n/server";
 import { themeInitScript } from "@/lib/theme";
 import "./globals.css";
@@ -35,8 +36,10 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
       </head>
       <body className="flex min-h-full flex-col">
         <I18nProvider lang={lang} dictionary={getDictionary(lang)}>
-          <SiteHeader />
-          <PageMain>{children}</PageMain>
+          <ToastProvider>
+            <SiteHeader />
+            <PageMain>{children}</PageMain>
+          </ToastProvider>
         </I18nProvider>
       </body>
     </html>

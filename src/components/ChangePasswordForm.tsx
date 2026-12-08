@@ -3,6 +3,7 @@
 import { useActionState, useEffect, useRef } from "react";
 import { changePassword, type AuthFormState } from "@/app/actions/auth";
 import { useI18n } from "./I18nProvider";
+import { useToast } from "./Toast";
 import { Alert, Button, Card, Field } from "./ui";
 
 /** "Change password" in My profile: asks for the current password first. */
@@ -10,10 +11,14 @@ export function ChangePasswordForm() {
   const { t } = useI18n();
   const [state, action, pending] = useActionState<AuthFormState, FormData>(changePassword, {});
   const form = useRef<HTMLFormElement>(null);
+  const toast = useToast();
 
   // Never keep passwords in the form after a successful change.
   useEffect(() => {
-    if (state.done) form.current?.reset();
+    if (!state.done) return;
+    form.current?.reset();
+    toast.success(t.auth.changeDone);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once per finished change, not on language switch
   }, [state]);
 
   return (
@@ -24,7 +29,6 @@ export function ChangePasswordForm() {
       </div>
       <form ref={form} action={action} className="space-y-4" noValidate>
         {state.error && <Alert>{t.errors[state.error]}</Alert>}
-        {state.done && <Alert tone="success">{t.auth.changeDone}</Alert>}
         <Field
           id="currentPassword"
           name="currentPassword"

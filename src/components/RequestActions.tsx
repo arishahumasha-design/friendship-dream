@@ -1,10 +1,11 @@
 "use client";
 
-import { usePathname, useRouter } from "next/navigation";
+import { unstable_rethrow, useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { approveRequest, rejectRequest } from "@/app/actions/money";
 import { formatTaka } from "@/lib/format";
 import { useI18n } from "./I18nProvider";
+import { useToast } from "./Toast";
 import { Alert, Button, TextArea } from "./ui";
 
 /**
@@ -27,32 +28,28 @@ export function RequestActions({
 }) {
   const { t } = useI18n();
   const router = useRouter();
-  const pathname = usePathname();
+  const toast = useToast();
   const [busy, startTransition] = useTransition();
   const [rejecting, setRejecting] = useState(false);
   const [reason, setReason] = useState("");
   const [error, setError] = useState<string | null>(null);
 
-  function done(flash: "approved" | "rejected") {
-    router.replace(`${pathname}?flash=${flash}`);
-    router.refresh();
-  }
-  function approve() {
+  function run(action: () => Promise<{ ok: true } | { ok: false; message: string }>, doneText: string) {
     setError(null);
     startTransition(async () => {
-      const res = await approveRequest(requestId, kind, kind === "purchase" ? String(basis) : undefined);
-      if (!res.ok) return setError(res.message);
-      done("approved");
+      try {
+        const res = await action();
+        if (!res.ok) return setError(res.message);
+        toast.success(doneText);
+        router.refresh();
+      } catch (e) {
+        unstable_rethrow(e);
+        setError(t.money.errGeneric);
+      }
     });
   }
-  function reject() {
-    setError(null);
-    startTransition(async () => {
-      const res = await rejectRequest(requestId, reason);
-      if (!res.ok) return setError(res.message);
-      done("rejected");
-    });
-  }
+  const approve = () => run(() => approveRequest(requestId, kind, kind === "purchase" ? String(basis) : undefined), t.money.approvedMsg);
+  const reject = () => run(() => rejectRequest(requestId, reason), t.money.rejectedMsg);
 
   return (
     <div className="space-y-3">

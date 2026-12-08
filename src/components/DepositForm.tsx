@@ -5,8 +5,11 @@ import { useRouter } from "next/navigation";
 import { depositErrorKey, METHODS, MEMBER_KINDS, type DepositKind, type PayMethod } from "@/lib/deposits";
 import { currentMonthDhaka, formatMonth, monthOptions, parseAmount } from "@/lib/format";
 import { createClient } from "@/lib/supabase/client";
-import { acceptFor, prepareFile, type PreparedFile } from "@/lib/upload";
+import type { PreparedFile } from "@/lib/upload";
+import { useBusy } from "@/lib/useBusy";
 import { useI18n } from "./I18nProvider";
+import { ProofPicker, type Proof } from "./ProofPicker";
+import { useToast } from "./Toast";
 import { Alert, Button, Card, Chip, Field, Select, TextArea } from "./ui";
 
 export type DepositPrefill = {
@@ -15,8 +18,6 @@ export type DepositPrefill = {
   kind: DepositKind;
   method: PayMethod;
 };
-
-type Msg = { tone: "error" | "success"; text: string } | null;
 
 /** Random file name that does not need a secure browser context. */
 function randomName() {
@@ -43,40 +44,27 @@ export function DepositForm({
   const [method, setMethod] = useState<PayMethod>(prefill?.method ?? "bkash");
   const [txn, setTxn] = useState("");
   const [note, setNote] = useState("");
-  const [file, setFile] = useState<{ name: string; prepared: PreparedFile } | null>(null);
-  const [fileError, setFileError] = useState<string | null>(null);
-  const [fileKey, setFileKey] = useState(0);
-  const [busy, setBusy] = useState(false);
-  const [msg, setMsg] = useState<Msg>(null);
+  const [file, setFile] = useState<Proof | null>(null);
+  const [preparing, setPreparing] = useState(false);
+  const [busy, runOnce] = useBusy();
+  const [error, setError] = useState<string | null>(null);
+  const toast = useToast();
   // A receipt that was uploaded but whose deposit failed to save: reused on retry (no orphan files).
   const uploaded = useRef<{ prepared: PreparedFile; path: string } | null>(null);
 
   const months = monthOptions(12, 6);
   if (!months.includes(month)) months.push(month);
   const needsProof = method !== "cash";
-  const fail = (text: string) => setMsg({ tone: "error", text });
-
-  async function onPickFile(input: HTMLInputElement) {
-    const picked = input.files?.[0];
-    input.value = "";
-    if (!picked) return;
-    setFileError(null);
-    const res = await prepareFile("receipt", picked);
-    if (!res.ok) {
-      setFile(null);
-      setFileError(t.errors[res.error]);
-      return;
-    }
-    uploaded.current = null;
-    setFile({ name: picked.name, prepared: res.file });
-  }
+  const fail = (text: string) => setError(text);
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
-    if (busy) return;
-    setMsg(null);
-    // Clear the "submitted" banner left from the previous deposit.
-    if (window.location.search.includes("sent=")) router.replace("/deposits");
+    if (preparing) return;
+    await runOnce(send, () => fail(t.deposits.errGeneric));
+  }
+
+  async function send() {
+    setError(null);
 
     const value = parseAmount(amount);
     if (value === null || value <= 0) return fail(t.deposits.errAmount);
@@ -85,7 +73,6 @@ export function DepositForm({
     if (needsProof && !txnId) return fail(t.deposits.errTxnMissing);
     if (needsProof && !file) return fail(t.deposits.errReceiptMissing);
 
-    setBusy(true);
     const supabase = createClient();
 
     let receiptPath: string | null = null;
@@ -97,10 +84,7 @@ export function DepositForm({
         const { error } = await supabase.storage
           .from("receipts")
           .upload(path, file.prepared.blob, { contentType: file.prepared.contentType, upsert: false });
-        if (error) {
-          setBusy(false);
-          return fail(t.errors.uploadFailed);
-        }
+        if (error) return fail(t.errors.uploadFailed);
         uploaded.current = { prepared: file.prepared, path };
         receiptPath = path;
       }
@@ -117,17 +101,20 @@ export function DepositForm({
       note: note.trim() || null,
       status: "pending",
     });
-    setBusy(false);
     if (error) return fail(t.deposits[depositErrorKey(error)]);
 
     // Saved: clear the form for the next deposit.
     uploaded.current = null;
     setFile(null);
-    setFileKey((k) => k + 1);
     setTxn("");
     setNote("");
     setAmount(String(monthlyAmount));
-    router.replace("/deposits?sent=1");
+    setMonth(currentMonthDhaka());
+    setKind("monthly");
+    setMethod("bkash");
+    toast.success(t.deposits.submitted, { toTop: true });
+    // leave "submit again" mode, then load the new row into the history below
+    if (window.location.search.includes("again=")) router.replace("/deposits", { scroll: false });
     router.refresh();
   }
 
@@ -184,26 +171,7 @@ export function DepositForm({
             <span className="text-sm font-medium">{t.deposits.receipt}</span>
             {!needsProof && <Chip>{t.deposits.optional}</Chip>}
           </div>
-          <label
-            htmlFor="receipt"
-            className="flex h-11 cursor-pointer items-center justify-center rounded-[14px] border border-border bg-surface px-4 text-sm font-semibold transition hover:bg-accent-soft"
-          >
-            {file ? t.deposits.changeFile : t.deposits.chooseFile}
-          </label>
-          <input
-            key={fileKey}
-            id="receipt"
-            type="file"
-            accept={acceptFor("receipt")}
-            className="sr-only"
-            onChange={(e) => onPickFile(e.currentTarget)}
-          />
-          {file && (
-            <p className="truncate text-xs text-accent">
-              {t.deposits.receiptChosen}: {file.name}
-            </p>
-          )}
-          {fileError && <p className="text-xs text-danger">{fileError}</p>}
+          <ProofPicker id="receipt" value={file} onChange={setFile} onPreparingChange={setPreparing} disabled={busy} />
           <p className="text-xs text-muted">{t.deposits.receiptHint}</p>
         </div>
 
@@ -216,9 +184,9 @@ export function DepositForm({
           onChange={(e) => setNote(e.target.value)}
         />
 
-        {msg && <Alert tone={msg.tone}>{msg.text}</Alert>}
-        <Button type="submit" disabled={busy} className="w-full sm:w-auto sm:min-w-44">
-          {busy ? t.deposits.submitting : t.deposits.submit}
+        {error && <Alert>{error}</Alert>}
+        <Button type="submit" disabled={busy || preparing} className="w-full sm:w-auto sm:min-w-44">
+          {busy ? t.deposits.submitting : preparing ? t.common.preparingPhoto : t.deposits.submit}
         </Button>
       </form>
     </Card>
