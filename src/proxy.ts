@@ -12,6 +12,7 @@ const MEMBER_PATHS = [
   "/investments",
   "/policies",
   "/notices",
+  "/notifications",
   "/profile",
 ];
 const ADMIN_PATHS = ["/admin"];

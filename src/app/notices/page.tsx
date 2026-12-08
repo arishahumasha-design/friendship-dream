@@ -3,14 +3,12 @@ import Link from "next/link";
 import { Pager } from "@/components/Pager";
 import { Alert, Card, Chip } from "@/components/ui";
 import { isAdminRole, requireActiveMember } from "@/lib/auth";
-import { loadNotices } from "@/lib/content";
+import { loadNotices, NOTICES_PAGE_SIZE as PAGE_SIZE } from "@/lib/content";
 import { formatDateTime } from "@/lib/format";
 import { getI18n } from "@/lib/i18n/server";
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "Notices" };
-
-const PAGE_SIZE = 20;
 
 /** Notices for all active members (read only; admins post them in /admin/notices). */
 export default async function NoticesPage({ searchParams }: PageProps<"/notices">) {
@@ -33,7 +31,7 @@ export default async function NoticesPage({ searchParams }: PageProps<"/notices"
         {!failed && rows.length === 0 && <Card className="text-center text-sm text-muted">{t.content.noNotices}</Card>}
         <ul className="space-y-3">
           {rows.map((n) => (
-            <li key={n.id}>
+            <li key={n.id} id={`notice-${n.id}`} className="scroll-mt-32">
               <Card className={n.pinned ? "space-y-2 border-gold p-5 sm:p-6" : "space-y-2 p-5 sm:p-6"}>
                 <div className="flex flex-wrap items-start gap-2">
                   <h2 className="min-w-0 flex-1 break-words text-lg font-bold leading-snug">{n.title}</h2>

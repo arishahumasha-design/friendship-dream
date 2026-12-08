@@ -32,6 +32,8 @@ export async function loadPolicies(supabase: SupabaseClient, { includeHidden = f
   return { rows, failed: !!error };
 }
 
+export const NOTICES_PAGE_SIZE = 20;
+
 export type Notice = { id: string; title: string; body: string; createdAt: string; pinned: boolean };
 
 export async function loadNotices(supabase: SupabaseClient, range: [number, number]) {

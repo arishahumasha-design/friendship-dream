@@ -225,7 +225,7 @@ export default async function AdminDepositsPage({ searchParams }: PageProps<"/ad
               const warn = d.status === "pending" && existing.has(`${d.memberId}|${d.periodMonth}|${d.kind}`);
               const enteredByMember = d.enteredBy === d.memberId;
               return (
-                <li key={d.id}>
+                <li key={d.id} id={`deposit-${d.id}`} className="scroll-mt-32">
                   <Card className="space-y-4 p-4 sm:p-5">
                     <div className="flex flex-wrap items-start justify-between gap-3">
                       <div className="flex min-w-0 items-center gap-3">

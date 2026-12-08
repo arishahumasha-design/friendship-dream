@@ -73,7 +73,7 @@ export default async function DepositsPage({ searchParams }: PageProps<"/deposit
           ) : (
             <ul className="mt-3 divide-y divide-border">
               {deposits.map((d) => (
-                <li key={d.id} className="space-y-2 px-2 py-4">
+                <li key={d.id} id={`deposit-${d.id}`} className="scroll-mt-32 space-y-2 px-2 py-4">
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div>
                       <p className="font-semibold">{formatMonth(d.periodMonth, lang)}</p>

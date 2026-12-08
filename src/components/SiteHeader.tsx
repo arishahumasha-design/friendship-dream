@@ -4,8 +4,10 @@ import { countPinnedNotices } from "@/lib/content";
 import { getI18n } from "@/lib/i18n/server";
 import { createClient } from "@/lib/supabase/server";
 import { LanguageToggle } from "./LanguageToggle";
+import { LogoutButton } from "./LogoutButton";
 import { MainNav } from "./MainNav";
 import { MobileTabBar } from "./MobileTabBar";
+import { NotificationBell } from "./NotificationBell";
 import { Logo } from "./Logo";
 import { LogoLink } from "./ScrollLinks";
 import { ThemeToggle } from "./ThemeToggle";
@@ -28,20 +30,16 @@ export async function SiteHeader() {
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4">
         <LogoLink className="fd-nav-press flex min-w-0 items-center gap-2.5 rounded-[14px] pe-2">
           <Logo size={36} />
-          <span className="truncate text-base font-bold tracking-tight">{t.common.brand}</span>
+          <span className="line-clamp-2 text-xs font-bold leading-tight tracking-tight min-[360px]:text-sm sm:text-base">{t.common.brand}</span>
         </LogoLink>
 
-        <nav className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+        <nav className="flex shrink-0 items-center gap-1 sm:gap-2">
           <LanguageToggle />
           <ThemeToggle />
+          {profile && active && <NotificationBell />}
           {profile ? (
             <form action={logout}>
-              <button
-                type="submit"
-                className="inline-flex h-10 items-center whitespace-nowrap rounded-[14px] px-3 text-sm font-medium text-fg hover:bg-accent-soft"
-              >
-                {t.common.logout}
-              </button>
+              <LogoutButton label={t.common.logout} />
             </form>
           ) : (
             <ButtonLink href="/login" className="fd-nav-press h-10 px-4">
