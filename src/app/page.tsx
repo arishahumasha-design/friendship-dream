@@ -2,6 +2,7 @@ import { DailyMessageCard } from "@/components/DailyMessageCard";
 import { Logo } from "@/components/Logo";
 import { MessageShowcase } from "@/components/MessageShowcase";
 import { RotatingMessages } from "@/components/RotatingMessages";
+import { SectionLink } from "@/components/ScrollLinks";
 import { ButtonLink, Card } from "@/components/ui";
 import { getCurrentProfile } from "@/lib/auth";
 import { loadSiteContent, pickText, SITE_KEYS } from "@/lib/content";
@@ -40,7 +41,7 @@ export default async function WelcomePage() {
     profile && profile.status !== "active" ? (
       <ButtonLink href="/pending">{t.landing.ctaStatus}</ButtonLink>
     ) : (
-      <ButtonLink href="/home">{t.landing.ctaHome}</ButtonLink>
+      <ButtonLink href="/home" className="fd-nav-press">{t.landing.ctaHome}</ButtonLink>
     );
 
   const values = [
@@ -81,9 +82,9 @@ export default async function WelcomePage() {
             </p>
             <div className="flex flex-wrap gap-3">
               {mainButton}
-              <ButtonLink href="#about-us" variant="secondary">
+              <SectionLink target="about-us" variant="secondary">
                 {w.about}
-              </ButtonLink>
+              </SectionLink>
             </div>
           </div>
 
@@ -102,9 +103,11 @@ export default async function WelcomePage() {
 
         {showcase.length > 0 && <MessageShowcase messages={showcase} startIndex={day % showcase.length} />}
 
-        <section id="about-us" className="fd-reveal mx-auto w-full max-w-6xl scroll-mt-24 space-y-6 px-4">
+        <section id="about-us" className="fd-reveal mx-auto w-full max-w-6xl scroll-mt-32 space-y-6 px-4">
           <div className="mx-auto max-w-2xl space-y-2 text-center">
-            <h2 className="text-2xl font-bold sm:text-3xl">{w.about}</h2>
+            <h2 id="about-us-title" tabIndex={-1} className="text-2xl font-bold outline-none sm:text-3xl">
+              {w.about}
+            </h2>
             <p className="text-muted text-pretty">{intro}</p>
             {extra && <p className="font-medium text-pretty">{extra}</p>}
           </div>

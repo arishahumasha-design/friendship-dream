@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Hind_Siliguri } from "next/font/google";
 import { I18nProvider } from "@/components/I18nProvider";
+import { PageMain } from "@/components/PageMain";
 import { SiteHeader } from "@/components/SiteHeader";
 import { getDictionary, getLang } from "@/lib/i18n/server";
 import { themeInitScript } from "@/lib/theme";
@@ -35,7 +36,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
       <body className="flex min-h-full flex-col">
         <I18nProvider lang={lang} dictionary={getDictionary(lang)}>
           <SiteHeader />
-          <main className="flex flex-1 flex-col">{children}</main>
+          <PageMain>{children}</PageMain>
         </I18nProvider>
       </body>
     </html>

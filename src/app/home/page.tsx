@@ -77,7 +77,7 @@ export default async function HomePage() {
   const myName = profile.fullName || profile.email || "";
 
   return (
-    <div className="fd-stagger mx-auto w-full max-w-6xl space-y-5 px-4 py-6 sm:py-10">
+    <div className="fd-stagger fd-stagger-home mx-auto w-full max-w-6xl space-y-5 px-4 py-6 sm:py-10">
       {/* 1) Greeting */}
       <div className="flex items-center gap-3">
         <Avatar url={avatars.get(profile.id)} name={myName} size={48} />

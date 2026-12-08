@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { logout } from "@/app/actions/auth";
 import { getCurrentProfile, getUserId, isAdminRole } from "@/lib/auth";
 import { countPinnedNotices } from "@/lib/content";
@@ -8,6 +7,7 @@ import { LanguageToggle } from "./LanguageToggle";
 import { MainNav } from "./MainNav";
 import { MobileTabBar } from "./MobileTabBar";
 import { Logo } from "./Logo";
+import { LogoLink } from "./ScrollLinks";
 import { ThemeToggle } from "./ThemeToggle";
 import { ButtonLink } from "./ui";
 
@@ -26,10 +26,10 @@ export async function SiteHeader() {
     <>
     <header className="sticky top-0 z-30 border-b border-border bg-bg/85 backdrop-blur-xl">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4">
-        <Link href="/" className="flex min-w-0 items-center gap-2.5">
+        <LogoLink className="fd-nav-press flex min-w-0 items-center gap-2.5 rounded-[14px] pe-2">
           <Logo size={36} />
           <span className="truncate text-base font-bold tracking-tight">{t.common.brand}</span>
-        </Link>
+        </LogoLink>
 
         <nav className="flex shrink-0 items-center gap-1.5 sm:gap-2">
           <LanguageToggle />
@@ -44,7 +44,7 @@ export async function SiteHeader() {
               </button>
             </form>
           ) : (
-            <ButtonLink href="/login" className="h-10 px-4">
+            <ButtonLink href="/login" className="fd-nav-press h-10 px-4">
               {t.common.login}
             </ButtonLink>
           )}

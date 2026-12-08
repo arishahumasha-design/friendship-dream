@@ -39,7 +39,7 @@ export function MainNav({ isAdmin, pinnedNotices = 0 }: { isAdmin: boolean; pinn
                 href={item.href}
                 aria-current={current ? "page" : undefined}
                 className={cn(
-                  "inline-flex h-9 items-center rounded-xl px-3.5 text-sm font-medium transition",
+                  "fd-nav-press inline-flex h-9 items-center rounded-xl px-3.5 text-sm font-medium",
                   current ? "bg-gold text-gold-fg" : "text-fg hover:bg-accent-soft",
                 )}
               >

@@ -209,6 +209,12 @@ body {
 .fd-stagger > *:nth-child(8) { --i: 7; }
 .fd-stagger > *:nth-child(n + 9) { --i: 8; }
 
+/* Home: a quicker "fresh start", the first six blocks one after another (40 ms apart) */
+.fd-stagger-home > * {
+  animation-duration: 0.25s;
+  animation-delay: calc(min(var(--i, 0), 5) * 40ms);
+}
+
 @property --fd-n {
   syntax: "<integer>";
   initial-value: 0;
@@ -237,6 +243,20 @@ body {
 }
 .fd-press:active:not(:disabled) {
   transform: scale(0.97);
+}
+
+/* Menu buttons: answer the press at once (the page change itself is never delayed) */
+.fd-nav-press {
+  transition:
+    transform 0.12s ease,
+    box-shadow 0.12s ease,
+    background-color 0.15s ease,
+    color 0.15s ease,
+    filter 0.15s ease;
+}
+.fd-nav-press:active {
+  transform: scale(0.97);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--gold) 35%, transparent), 0 0 18px color-mix(in srgb, var(--gold) 45%, transparent);
 }
 
 .fd-skeleton {
@@ -407,6 +427,13 @@ body {
     animation: none;
   }
   .fd-press:active:not(:disabled) {
+    transform: none;
+  }
+  /* the glow stays as feedback, nothing moves */
+  .fd-nav-press {
+    transition: none;
+  }
+  .fd-nav-press:active {
     transform: none;
   }
 }

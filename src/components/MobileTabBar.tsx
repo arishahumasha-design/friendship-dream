@@ -36,7 +36,7 @@ export function MobileTabBar({ pinnedNotices = 0 }: { pinnedNotices?: number }) 
                 href={item.href}
                 aria-current={current ? "page" : undefined}
                 className={cn(
-                  "fd-press relative flex h-14 flex-col items-center justify-center gap-0.5 rounded-2xl text-[11px] font-medium leading-none transition",
+                  "fd-nav-press relative flex h-14 flex-col items-center justify-center gap-0.5 rounded-2xl text-[11px] font-medium leading-none",
                   current ? "bg-gold text-gold-fg" : "text-muted hover:text-fg",
                 )}
               >
