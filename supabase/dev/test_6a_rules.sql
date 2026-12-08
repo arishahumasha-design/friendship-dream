@@ -66,9 +66,9 @@ begin
   insert into t6a_results (test, result, detail)
   values ('authenticated: only the functions the app calls',
           case when names = 'add_investment_cost, approve_expense, approve_expense_reversal, approve_income, approve_investment, '
-                         || 'approve_investment_cost, approve_sale, check_invariants, deposit_ledger, fund_summary, is_active_member, '
+                         || 'approve_investment_cost, approve_sale, check_invariants, deposit_ledger, fund_summary, investment_costs_last_change, is_active_member, '
                          || 'is_admin, is_super_admin, member_totals, propose_expense, propose_expense_reversal, propose_investment, '
-                         || 'propose_sale, record_income, reject_request, storage_upload_ok, valid_setting'
+                         || 'propose_sale, record_income, reject_request, save_investment_costs, storage_upload_ok, valid_setting'
                then 'PASS' else 'FAIL' end, names);
 
   ---------------------------------------------------------------- authenticated (fake JWT)
