@@ -18,7 +18,7 @@ export function MobileTabBar({ pinnedNotices = 0 }: { pinnedNotices?: number }) 
     { href: "/home", label: t.nav.home, icon: <HomeIcon /> },
     { href: "/deposits", label: t.nav.deposits, icon: <WalletIcon /> },
     { href: "/members", label: t.nav.members, icon: <PeopleIcon /> },
-    { href: "/notices", label: t.nav.notices, icon: <BellIcon /> },
+    { href: "/notices", label: t.nav.notices, icon: <MegaphoneIcon /> },
     { href: "/profile", label: t.nav.profileShort, icon: <UserIcon /> },
   ];
 
@@ -94,10 +94,11 @@ function PeopleIcon() {
     </svg>
   );
 }
-function BellIcon() {
+/** Notices are announcements; the bell belongs to the notifications button in the header. */
+function MegaphoneIcon() {
   return (
     <svg {...iconProps}>
-      <path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20.5a2 2 0 0 0 4 0" />
+      <path d="M4 9.5h4L18 5v14L8 14.500H4a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1zM7 14.500 8.500 20h3L10 15.400M21 10v4" />
     </svg>
   );
 }
