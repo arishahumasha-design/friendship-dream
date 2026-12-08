@@ -27,8 +27,8 @@ export async function SiteHeader() {
   return (
     <>
     <header className="sticky top-0 z-30 border-b border-border bg-bg/85 backdrop-blur-xl">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4">
-        <LogoLink className="fd-nav-press flex min-w-0 items-center gap-2.5 rounded-[14px] pe-2">
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-3 min-[360px]:gap-3 min-[360px]:px-4">
+        <LogoLink className="fd-nav-press flex min-w-0 items-center gap-2 rounded-[14px] min-[360px]:gap-2.5 min-[360px]:pe-2">
           <Logo size={36} />
           <span className="line-clamp-2 text-xs font-bold leading-tight tracking-tight min-[360px]:text-sm sm:text-base">{t.common.brand}</span>
         </LogoLink>
