@@ -536,6 +536,7 @@ export const en = {
     errSaveFailed: "Could not save. Nothing was changed or only part was saved. Please reload and check.",
   },
   money: {
+    viewDetails: "View details",
     // ----- errors (database messages are mapped to these; raw text is never shown)
     errAdminOnly: "Only an active admin can do this.",
     errBooksClosed: "The books are still closed: they open after the historical import (or at go-live). Nothing was saved.",

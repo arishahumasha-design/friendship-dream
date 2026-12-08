@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Alert, Card, Chip, cn } from "@/components/ui";
+import { Alert, ButtonLink, Card, Chip, cn } from "@/components/ui";
 import { isAdminRole, requireActiveMember } from "@/lib/auth";
 import { formatDay, formatTaka } from "@/lib/format";
 import { getI18n } from "@/lib/i18n/server";
@@ -149,6 +149,9 @@ export default async function InvestmentsPage() {
                             <p className="text-muted">{t.money.notParticipant}</p>
                           )}
                         </div>
+                        <ButtonLink href={`/investments/${i.id}`} variant="secondary" className="w-full">
+                          {t.money.viewDetails} →
+                        </ButtonLink>
                       </Card>
                     </li>
                   );
